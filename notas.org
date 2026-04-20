@@ -22,10 +22,6 @@
   - Relacionar cliente por id, pero también clientes anónimos
   - El mismo artículo puede ser el mismo insumo, tipo vino, se vende
     en 500 pero como articulo cuesta 450 
-
-+ Sucursal:
-  - Asociar ventas a sucursales
-  - 
   
 ** Vista
 + Modularizar los elementos de acciones de botones.
@@ -60,7 +56,6 @@ Con un docker, bajamos mysql como
       ports:
         - 3306:3306
       # (this is just an example, not intended to be a production configuration)
-
 #+end_src
 
 Luego, accedemos a este contenedor instalando ~mysql-client~ primero
@@ -77,7 +72,7 @@ verificamos que esté ejecutandose
   sudo dpkg -i DEB_PACKAGE
   sudo apt update
   sudo apt install mysql-client
-  mysql -h 0.0.0.0 -P 3306 -u root -p
+  mysql -h 127.0.0.1 -P 3306 -u root -p
 #+end_src
 Y luego, para renombrarlo como configuracion de mysql (podríaḿos hacer
 un alias, pero habría que poner la contraseña)

@@ -1,5 +1,5 @@
 """Consultas en general para poder reutilizar."""
-from src import db
+from src.db import db
 from sqlalchemy import func
 import datetime as dt
 

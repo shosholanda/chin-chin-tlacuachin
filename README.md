@@ -41,6 +41,12 @@ $ pip install livereload #Recargar el frontend automaticamente
 $ pip install Flask-Migration #Relacionado a migraciones
 ```
 
+guardar con:
+
+```bash
+(foo)$ pip freeze > requirements.txt
+```
+
 ### Verificar lista de paquetes
 ```bash
 $ pip list
@@ -51,17 +57,12 @@ Los paquetes se pueden instalar automáticamente desde la lista de paquetes de `
 (foo)$ pip install -r requirements.txt
 ```
 
-O si hay alguna modificación de paquete, guardar con:
-
-```bash
-(foo)$ pip freeze > requirements.txt
-```
 
 ## Ejecutar proyecto
 
 Ejecución en modo desarrollo:
 ```bash
-$ python3 main.py
+$ flask --app src run --debug
 ```
 
 Modo producción. Necesitamos exportar las siguientes variables. Los
@@ -72,22 +73,28 @@ para regresar el objeto *Flask(__name__)*
 $ export FLASK_APP=main
 $ waitress-serve --host localhost --port=8080 --call main:cafeteria_alina
 ```
+# Base de datos
+Usamos docker compose para poder descargar una base de datos mysql rápidamente.
+```bash
+docker compose up
 
+```
 
 
 # SQL
-Para poder conectarse la base de datos correctamente, se deben especificar correctamente las credenciales en el archivo
-config.py
+Para poder conectarse la base de datos correctamente, se deben
+especificar correctamente las credenciales en el archivo `config.py`
+usualmente son las siguientes:
+
 ```python
- PORT: 3306 (usually)
- USERNAME: 'root' (usually)
- PASSWORD: 1234 (usually, or whatever the password is)
+ PORT: 3306
+ USERNAME: 'root'
+ PASSWORD: password 
 ```
 ### Acceder desde la terminal
 Para acceder a la base de datos desde la terminal (previamente configurada a la hora de instalar mysql)
 ```bash
-$ mysql -u <user> -p 
-$ 1234
+$ mysql (-h 127.0.0.1 si está en docker) -u <user> -p
 ```
 
 También, ya debe de existir la base de datos antes de ejecutar el programa

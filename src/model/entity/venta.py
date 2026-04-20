@@ -12,8 +12,10 @@ class Venta(db.Model):
     """
 
     __tablename__ = 'venta'
+    # Número de venta
     referencia = db.Column('referencia', db.Integer, primary_key=True)
-    id_usuario = db.Column(db.String(100), db.ForeignKey('usuario.correo'), nullable=False)
+    
+    id_usuario = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
     id_tipo_pago = db.Column(db.Integer, db.ForeignKey('tipo_pago.id'))
     # id_sucursal = db.Column(db.Integer, db.ForeignKey('sucursal.id'))
     cliente = db.Column('cliente', db.String(100))

@@ -4,11 +4,6 @@
 class Config:
     """Configuración de la aplicación Flask."""
 
-    # DEBO ARREGLAR ESTO PORQUE PARECE QUE NO FUNCIONA CON EL IPADDRESS O LE VALE
-
-    DEBUG = True
-    TESTING = True
-
     # Database configuration
     DATABASE_USER = "root"
     DATABASE_PASSWORD = "password"
@@ -34,5 +29,5 @@ class DeveloperConfig(Config):
     """Configuración extendida para desarrollar."""
 
     DEBUG = True
-    SECRET_KEY = 'dev'
     TESTING = True
+    SECRET_KEY = 'dev'
