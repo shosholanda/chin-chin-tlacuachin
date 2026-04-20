@@ -21,14 +21,13 @@ def close_db(e=None):
     if db is not None:
         db.session.remove()
 
-
-def init_db():
+def read_from_schema(schema_file):
     '''Inicializa la base de datos de acuerdo al schema'''
     db = get_db()
 
     with current_app.app_context():
         # Crear las tablas por omisión en schema.sql
-        with current_app.open_resource('schema.sql') as f:
+        with current_app.open_resource(schema_file) as f:
             connection = db.engine.raw_connection()
             cursor = connection.cursor()
             statements = f.read().decode('utf8').split('\n\n')
@@ -42,13 +41,24 @@ def init_db():
         # Mirar a lo que esta creado, y registrarlo
         db.reflect()
         # # Crear las demás tablas
+        db.create_all()        
+
+
+def init_db():
+    '''Inicializa la base de datos de acuerdo al schema'''
+    db = get_db()
+
+    with current_app.app_context():
+        # Mirar a lo que esta creado, y registrarlo
+        db.reflect()
+        # # Crear las demás tablas
         db.create_all()
 
 @click.command('init-db')
 def init_db_command():
     '''Define un comando en terminal (init-db) para poder inicializar
     las bases de datos desde 0'''
-    init_db()
+    read_from_schema('schema.sql')
     click.echo('Inicializada la base de datos con valores por omisión')
 
 
@@ -56,7 +66,6 @@ def init_app(app):
     '''Para poder registrar en nuestra aplicación (expandir)'''
     global db
     db = SQLAlchemy(app)
-    
     # Cuando se cierre flask, llamar a esta funcion.
     app.teardown_appcontext(close_db)
     # Agrega el comando a los comandos de flask

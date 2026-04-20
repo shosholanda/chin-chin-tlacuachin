@@ -1,6 +1,6 @@
-"""Controlador para la página de perfil.
+'''Controlador para la página de perfil.
 
-"""
+'''
 import math
 from flask import (
     render_template, Blueprint, flash, redirect, request, url_for, session
@@ -13,28 +13,28 @@ from src.controller.auth import requiere_inicio_sesion
 # Bibliotecas de seguridad
 from werkzeug.security import generate_password_hash, check_password_hash
 
-perfil = Blueprint('perfil', __name__, url_prefix='/perfil')
+bp = Blueprint('perfil', __name__, url_prefix='/perfil')
 
 
-@perfil.route('/')
+@bp.route('/')
 @requiere_inicio_sesion
 def main():
-    """Página principal de productos."""
+    '''Página principal de productos.'''
     correo = session['usuario']
     usuario = get_by_id(Usuario, correo)
     return render_template('cafeteria/perfil/perfil.html', usuario=usuario)
 
 # Cómo hacer para que se pueda ver otros perfiles?
-# @perfil.route('<username>/', methods=['GET', 'POST'])
+# @bp.route('<username>/', methods=['GET', 'POST'])
 # @requiere_inicio_sesion
 # def usuario(username):
-#     """Página para visualizar solo un producto."""
+#     '''Página para visualizar solo un producto.'''
 #     usuario = get_by_id(Usuario, username)
 #     if not usuario: 
 #         return redirect(url_for('dashboard.main'))
 #     return render_template('cafeteria/perfil/perfil.html', usuario=usuario)
 
-@perfil.route('update', methods=['GET', 'POST'])
+@bp.route('update', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def update():
     if request.method == 'POST':
@@ -62,10 +62,10 @@ def update():
 
     return redirect(url_for('perfil.main'))
 
-@perfil.route('delete')
+@bp.route('delete')
 @requiere_inicio_sesion
 def deactivate():
-    """Soft delete para no evitar registros."""
+    '''Soft delete para no evitar registros.'''
     correo = session['usuario']
     usuario = get_by_id(Usuario, correo)
     soft_delete(usuario)
@@ -74,7 +74,7 @@ def deactivate():
     # Puta perra madre porque no redirecciona
     # return redirect(url_for('auth.logout'))
 
-@perfil.route('change-pwd/', methods=['GET', 'POST'])
+@bp.route('change-pwd/', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def change_pass():
     if request.method == 'POST':

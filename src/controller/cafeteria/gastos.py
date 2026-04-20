@@ -1,8 +1,8 @@
-"""Controlador para la página de gastos.
+'''Controlador para la página de gastos.
 
 Los gastos se registran como
 ID | TIPO_GASTO | CANTIDAD |
-"""
+'''
 from flask import (
     render_template, Blueprint, flash, redirect, render_template_string, request, url_for
 )
@@ -15,13 +15,13 @@ from src.model.repository.repo import *
 
 from src.controller.auth import requiere_inicio_sesion
 
-gastos = Blueprint('gastos', __name__, url_prefix='/gastos')
+bp = Blueprint('gastos', __name__, url_prefix='/gastos')
 
 
-@gastos.route('/')
+@bp.route('/')
 @requiere_inicio_sesion
 def main():
-    """Página principal de gastos."""
+    '''Página principal de gastos.'''
 
     page = request.args.get('page', default=1, type=int)
     paginacion= 20
@@ -37,10 +37,10 @@ def main():
                            tipo_gastos=tipo_gastos, 
                            page=page, total=total)
 
-@gastos.route('fecha/', methods=['GET'])
+@bp.route('fecha/', methods=['GET'])
 @requiere_inicio_sesion
 def fecha():
-    """Visualiza las últimas ventas realizadas en el periodo timespan"""
+    '''Visualiza las últimas ventas realizadas en el periodo timespan'''
     fin = ini = filter = None
     start = request.args.get('start-date')
     end = request.args.get('end-date')
@@ -87,10 +87,10 @@ def fecha():
 
 
 
-@gastos.route('periodo/', methods=['GET'])
+@bp.route('periodo/', methods=['GET'])
 @requiere_inicio_sesion
 def periodo():
-    """Regresa los gastos realizadas en el periodo timespan"""
+    '''Regresa los gastos realizadas en el periodo timespan'''
     today = dt.date.today()
     timespan = request.args.get('period', 'day', str)
     ini = fin = today
@@ -108,10 +108,10 @@ def periodo():
 
 
 
-@gastos.route('/<id_gasto>', methods=['GET', 'POST'])
+@bp.route('/<id_gasto>', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def gasto(id_gasto):
-    """Página para visualizar solo un gasto."""
+    '''Página para visualizar solo un gasto.'''
     gasto = get_by_id(Gasto, id_gasto)
     tipo_gastos = get_all(TipoGasto)
     if not gasto:
@@ -119,10 +119,10 @@ def gasto(id_gasto):
     return render_template('cafeteria/gastos/gasto.html', gasto=gasto, tipo_gastos=tipo_gastos)
 
 
-@gastos.route('/create-gasto', methods=('GET', 'POST'))
+@bp.route('/create-gasto', methods=('GET', 'POST'))
 @requiere_inicio_sesion
 def create_gasto():
-    """Registra un gasto con todos los datos en la base de datos."""
+    '''Registra un gasto con todos los datos en la base de datos.'''
     if request.method == 'POST':
         body = request.json
         desc = body['descripcion']
@@ -137,19 +137,19 @@ def create_gasto():
     return redirect(url_for('gastos.main'))
 
 
-@gastos.route('/eliminar-gasto/<id_gasto>')
+@bp.route('/eliminar-gasto/<id_gasto>')
 @requiere_inicio_sesion
 def delete_gasto(id_gasto):
-    """Elimina el gasto para siempre."""
+    '''Elimina el gasto para siempre.'''
     gasto = get_by_id(Gasto, id_gasto)
     elimina(gasto)
     flash("Gasto eliminado con éxito")
     return redirect(url_for('gastos.main'))
 
-@gastos.route('/actualizar-gasto/<id_gasto>', methods=['GET', 'POST'])
+@bp.route('/actualizar-gasto/<id_gasto>', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def update_gasto(id_gasto):
-    """Modifica el gasto para siempre."""
+    '''Modifica el gasto para siempre.'''
     if request.method == 'POST':
         gasto = get_by_id(Gasto, id_gasto)
         body = request.json
@@ -171,10 +171,10 @@ def update_gasto(id_gasto):
 
 
 
-@gastos.route('/change-status/<id_gasto>')
+@bp.route('/change-status/<id_gasto>')
 @requiere_inicio_sesion
 def change_status(id_gasto):
-    """Elimina al gasto. Soft Delete."""
+    '''Elimina al gasto. Soft Delete.'''
     gasto = get_by_id(Gasto, id_gasto)
     gasto.status = not gasto.status
     agrega(gasto)
@@ -182,10 +182,10 @@ def change_status(id_gasto):
     return redirect(url_for('gastos.main'))
 
 
-@gastos.route('/crear-tipo-gasto', methods=['POST', 'GET'])
+@bp.route('/crear-tipo-gasto', methods=['POST', 'GET'])
 @requiere_inicio_sesion
 def create_tipo_gasto():
-    """Crea un nuevo tipo de gasto si no existe."""
+    '''Crea un nuevo tipo de gasto si no existe.'''
     if request.method == 'POST':
         body = request.json
         tipo_gasto_nuevo = body['nombre']
@@ -201,7 +201,7 @@ def create_tipo_gasto():
 
 
 
-@gastos.route('administracion/')
+@bp.route('administracion/')
 @requiere_inicio_sesion
 def administracion():
     page = request.args.get('page', default=1, type=int)

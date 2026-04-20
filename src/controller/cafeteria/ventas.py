@@ -1,7 +1,7 @@
-"""Controlador para efectuar ventas.
+'''Controlador para efectuar ventas.
 
 Todas las ventas requieren de productos para validarse.
-"""
+'''
 from flask import (
     render_template, Blueprint, flash, redirect, render_template_string, request, url_for, session, abort
 )
@@ -19,13 +19,13 @@ from src.static.php.tickets.ticket import Ticket
 from src.controller.auth import requiere_inicio_sesion
 import datetime as dt
 
-ventas = Blueprint('ventas', __name__, url_prefix='/ventas/')
+bp = Blueprint('ventas', __name__, url_prefix='/ventas/')
 
 
-@ventas.route('/')
+@bp.route('/')
 @requiere_inicio_sesion
 def main():
-    """Página principal de ventas."""
+    '''Página principal de ventas.'''
     page = request.args.get(key='page', default=1, type=int)
     paginacion= 10
     start = (page-1) * paginacion
@@ -35,10 +35,10 @@ def main():
     return render_template('cafeteria/ventas/ventas.html',
                            ventas=ventas, page=page, total=total)
 
-@ventas.route('fecha/', methods=['GET'])
+@bp.route('fecha/', methods=['GET'])
 @requiere_inicio_sesion
 def fecha():
-    """Visualiza las últimas ventas realizadas en el periodo timespan"""
+    '''Visualiza las últimas ventas realizadas en el periodo timespan'''
     fin = ini = filter = None
     start = request.args.get('start-date')
     end = request.args.get('end-date')
@@ -62,10 +62,10 @@ def fecha():
     return render_template('cafeteria/ventas/tabla.html', ventas=ventas, payment=payment, total=total)
 
 
-@ventas.route('periodo/', methods=['GET'])
+@bp.route('periodo/', methods=['GET'])
 @requiere_inicio_sesion
 def periodo():
-    """Visualiza las últimas ventas realizadas en el periodo timespan"""
+    '''Visualiza las últimas ventas realizadas en el periodo timespan'''
     today = dt.date.today()
     timespan = request.args.get('period', 'day', str)
     ini = fin = today
@@ -81,10 +81,10 @@ def periodo():
                            ini=ini, fin=fin)
 
 
-@ventas.route('create-venta/', methods=['POST'])
+@bp.route('create-venta/', methods=['POST'])
 @requiere_inicio_sesion
 def create_venta():
-    """Registra un venta con todos los datos en la base de datos."""
+    '''Registra un venta con todos los datos en la base de datos.'''
     body = request.json
     # {'cart': [{'id_producto': 8, 'cantidad': 3}], 
     #  'total': '900', 
@@ -124,18 +124,18 @@ def create_venta():
     else:
         return redirect(url_for('ventas.referencia', referencia=nueva_venta.referencia))
 
-@ventas.route('carrito/')
+@bp.route('carrito/')
 @requiere_inicio_sesion
 def shopcar():
-    """El carro donde se compran cosas"""
+    '''El carro donde se compran cosas'''
     tipo_pagos = [x for x in get_all(TipoPago, status=1)]
     return render_template('cafeteria/ventas/carrito.html', tipo_pagos=tipo_pagos)
 
 
-@ventas.route('/update-venta/<referencia>', methods=['POST', 'GET'])
+@bp.route('/update-venta/<referencia>', methods=['POST', 'GET'])
 @requiere_inicio_sesion
 def update_venta(referencia):
-    """Actualiza los valores que no estan relacionados con otras tablas."""
+    '''Actualiza los valores que no estan relacionados con otras tablas.'''
     if request.method == 'POST':
         json = request.json
         venta = get_by_id(Venta, referencia)
@@ -151,18 +151,18 @@ def update_venta(referencia):
     return redirect(url_for('ventas.referencia', referencia=referencia))
 
 
-@ventas.route('get-gtins/<pseudogtin>', methods=['GET'])
+@bp.route('get-gtins/<pseudogtin>', methods=['GET'])
 @requiere_inicio_sesion
 def get_gtins(pseudogtin):
-    """Obtiene los gtins que contengan en este orden el gtin."""
+    '''Obtiene los gtins que contengan en este orden el gtin.'''
     gtins = get_subgtin_and_status(pseudogtin)
     return {'gtins': {x.gtin: f'{x.nombre} {x.categoria.nombre} {x.tipo_producto.nombre}' for x in gtins}}
 
 
-@ventas.route('get-gtin/<gtin>', methods=["GET"])
+@bp.route('get-gtin/<gtin>', methods=["GET"])
 @requiere_inicio_sesion
 def get_gtin(gtin):
-    """Obtiene un producto por GTIN."""
+    '''Obtiene un producto por GTIN.'''
     producto = get_producto_by_gtin(gtin)
     return {'id': producto.id,
             'gtin': producto.gtin,
@@ -170,10 +170,10 @@ def get_gtin(gtin):
             'precio': producto.precio} if producto else {}
 
 
-@ventas.route('get-transacciones-by-ref/<id_referencia>', methods=['GET'])
+@bp.route('get-transacciones-by-ref/<id_referencia>', methods=['GET'])
 @requiere_inicio_sesion
 def get_transactions_by_ref(id_referencia):
-    """Obtiene todas las transacciones de una compra."""
+    '''Obtiene todas las transacciones de una compra.'''
     transacciones = get_transaccion_by_ref(id_referencia)
     if not transacciones:
         abort(401)
@@ -182,10 +182,10 @@ def get_transactions_by_ref(id_referencia):
              'cantidad': x.cantidad} for x in transacciones]
 
 
-@ventas.route('print-venta/', methods=['POST'])
+@bp.route('print-venta/', methods=['POST'])
 @requiere_inicio_sesion
 def print_ticket():
-    """Imprime el ticket de compra, con o sin RFC."""
+    '''Imprime el ticket de compra, con o sin RFC.'''
     body = request.json
 
     referencia = body['referencia']
@@ -201,7 +201,7 @@ def print_ticket():
 
     return response
 
-@ventas.route('get-item/<gtin>&<int:cantidad>')
+@bp.route('get-item/<gtin>&<int:cantidad>')
 @requiere_inicio_sesion
 def get_item_layout(gtin, cantidad):
     producto = get_gtin(gtin)
@@ -211,29 +211,29 @@ def get_item_layout(gtin, cantidad):
 
     producto['cantidad'] = cantidad
     producto['subtotal'] = cantidad * float(producto['precio'])
-    html = """
+    html = '''
         {% import 'macro.html' as mc %}
         {{- mc.create_item(producto) }}
-    """
+    '''
     html = render_template_string(html, producto = producto)
     producto['html'] = html
     return producto
 
 
-@ventas.route('<referencia>/')
+@bp.route('<referencia>/')
 @requiere_inicio_sesion
 def referencia(referencia):
-    """Muestra la información de una sola referencia."""
+    '''Muestra la información de una sola referencia.'''
     venta = get_by_id(Venta, referencia)
     if not venta:
         return redirect(url_for('ventas.main'))
     return render_template('cafeteria/ventas/referencia.html', venta=venta, tipo_pagos= get_all(TipoPago))
 
 
-@ventas.route('delete-venta/<referencia>')
+@bp.route('delete-venta/<referencia>')
 @requiere_inicio_sesion
 def delete_venta(referencia):
-    """Elimina el venta para siempre."""
+    '''Elimina el venta para siempre.'''
     transacciones = get_transaccion_by_ref(referencia)
     for t in transacciones:
         elimina(t)

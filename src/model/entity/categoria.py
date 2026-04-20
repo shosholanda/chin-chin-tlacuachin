@@ -1,13 +1,13 @@
-"""Tabla de categoría."""
-from src import db
+'''Tabla de categoría.'''
+from src.db import db
 
 
 class Categoria(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Categoría
     Las categorías sirven para etiquetar productos por grupo.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'categoria'
@@ -24,11 +24,11 @@ class Categoria(db.Model):
     def __init__(self,
                  nombre,
                  descripcion="Sin descripcion"):
-        """Crea una nueva fila."""
+        '''Crea una nueva fila.'''
         self.nombre = nombre
         self.descripcion = descripcion
 
     # Representación en cadena
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.nombre}'

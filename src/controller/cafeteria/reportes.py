@@ -1,8 +1,8 @@
-"""Controlador para consultar ventas.
+'''Controlador para consultar ventas.
 
 Los reportes serán por corte (día, semana, mes, año) o particular.
 También habrá reportes sobre el manejo de productos, insumos, filtros de búsqueda, graficas etc.
-"""
+'''
 from flask import (
     render_template, Blueprint, flash, redirect, render_template_string, request, url_for, session, abort
 )
@@ -16,19 +16,19 @@ from src.model.repository.repo import *
 from src.model.repository.repo_gasto import *
 from src.model.repository.repo_venta import *
 
-from src.controller.auth import requiere_inicio_sesion
+from src.controller.auth import requiere_inicio_sesion, worker
 
-reportes = Blueprint('reportes', __name__, url_prefix='/reporte/')
+bp = Blueprint('reportes', __name__, url_prefix='/reporte/')
 
 
-@reportes.route('/')
-@requiere_inicio_sesion
+@bp.route('/')
+@worker
 def main():
-    """Página principal de reporte."""
+    '''Página principal de reporte.'''
     return render_template('cafeteria/reportes/resumen.html')
 
 
-@reportes.route('utilidad/')
+@bp.route('utilidad/')
 @requiere_inicio_sesion
 def utilidad():
     ini = request.args.get('start-date')
@@ -92,7 +92,7 @@ def utilidad():
     }
 
 
-@reportes.route('corte/')
+@bp.route('corte/')
 @requiere_inicio_sesion
 def cortes():
     return render_template('cafeteria/reportes/cortes.html')

@@ -1,14 +1,14 @@
-"""Tabla de inventarios."""
-from src import db
+'''Tabla de inventarios.'''
+from src.db import db
 
 
 class Articulo(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Articulo
 
     La información necesaria de un artículo del inventario.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'articulo'
@@ -41,7 +41,7 @@ class Articulo(db.Model):
                  minimo,
                  maximo,
                  costo_unitario):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.nombre = nombre
         self.id_tipo_articulo = id_tipo_articulo
         self.cantidad_actual = cantidad_actual
@@ -51,5 +51,5 @@ class Articulo(db.Model):
         self.costo_unitario = costo_unitario
 
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.nombre}\t{self.cantidad_actual}\t{self.unidad}\t{self.costo_unitario}'

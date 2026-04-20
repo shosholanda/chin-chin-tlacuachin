@@ -1,13 +1,13 @@
-"""Tabla de productos."""
-from src import db
+'''Tabla de productos.'''
+from src.db import db
 
 
 class Producto(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Producto
     Relaciona productos (que son vendidos) con un precio.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'producto'
@@ -44,7 +44,7 @@ class Producto(db.Model):
                  id_categoria,
                  id_tipo_producto,
                  precio):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.gtin = gtin
         self.nombre = nombre
         self.id_categoria = id_categoria
@@ -53,11 +53,11 @@ class Producto(db.Model):
 
     # Representación en cadena
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f"{self.gtin}\t{self.nombre}\t${self.precio}"
     
     def inversion(self):
-        """Regresa el precio de insumos usados en este producto."""
+        '''Regresa el precio de insumos usados en este producto.'''
         total = 0
         for r in self.receta:
             total += r.precio_total()

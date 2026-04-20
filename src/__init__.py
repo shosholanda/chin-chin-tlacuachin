@@ -32,26 +32,22 @@ def create_app(test_config=None):
     app.register_blueprint(auth.bp)
     from src.controller import index
     app.register_blueprint(index.bp)
+    from src.controller.cafeteria import dashboard
+    app.register_blueprint(dashboard.bp)
+    from src.controller.cafeteria import ventas
+    app.register_blueprint(ventas.bp)
+    from src.controller.cafeteria import productos
+    app.register_blueprint(productos.bp)
+    from src.controller.cafeteria import gastos
+    app.register_blueprint(gastos.bp)
+    from src.controller.cafeteria import inventario
+    app.register_blueprint(inventario.bp)
+    from src.controller.cafeteria import perfil
+    app.register_blueprint(perfil.bp)
+    from src.controller.cafeteria import reportes
+    app.register_blueprint(reportes.bp)
     
     return app
 
 
-# from src.controller.cafeteria.dashboard import dashboard
-# app.register_blueprint(dashboard)
-# from src.controller.cafeteria.ventas import ventas
-# app.register_blueprint(ventas)
-# from src.controller.cafeteria.productos import productos
-# app.register_blueprint(productos)
-# from src.controller.cafeteria.gastos import gastos
-# app.register_blueprint(gastos)
-# from src.controller.cafeteria.inventario import inventario
-# app.register_blueprint(inventario)
-# from src.controller.cafeteria.perfil import perfil
-# app.register_blueprint(perfil)
-# from src.controller.cafeteria.reportes import reportes
-# app.register_blueprint(reportes)
 
-# # Crear las tablas de la aplicacion que siguen los modelos de esta
-# # aplicacion flask
-# with app.app_context():
-#     db.create_all()

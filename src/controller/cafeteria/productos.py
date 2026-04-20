@@ -1,8 +1,8 @@
-"""Controlador para la página de productos.
+'''Controlador para la página de productos.
 
 Los productos se registran completamente con
 CATEGORIA | PRODUCTO | TIPO_PRODUCTO | PRECIO
-"""
+'''
 import math
 from flask import (
     render_template, Blueprint, flash, redirect, render_template_string, request, url_for, get_flashed_messages
@@ -23,13 +23,13 @@ from src.model.repository.repo_articulo import get_insumo_by_nombre
 
 from src.controller.auth import requiere_inicio_sesion
 
-productos = Blueprint('productos', __name__, url_prefix='/productos')
+bp = Blueprint('productos', __name__, url_prefix='/productos')
 
 
-@productos.route('/')
+@bp.route('/')
 @requiere_inicio_sesion
 def main():
-    """Página principal de productos."""
+    '''Página principal de productos.'''
     page = request.args.get('page', default=1, type=int)
     paginacion= 20
     start = (page-1) * paginacion
@@ -47,10 +47,10 @@ def main():
                            page=page, total=total)
 
 
-@productos.route('<gtin>/', methods=['GET', 'POST'])
+@bp.route('<gtin>/', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def producto(gtin):
-    """Página para visualizar solo un producto."""
+    '''Página para visualizar solo un producto.'''
     producto = get_producto_by_gtin(gtin)
     if not producto: 
         return redirect(url_for('productos.main'))
@@ -58,19 +58,19 @@ def producto(gtin):
                            producto=producto)
 
 
-@productos.route('get-insumo/<insumo>', methods=['GET'])
+@bp.route('get-insumo/<insumo>', methods=['GET'])
 @requiere_inicio_sesion
 def get_insumo(insumo):
-    """Obtiene el insumo de la base de datos."""
+    '''Obtiene el insumo de la base de datos.'''
     # Solo que la columna sea insumo
     pseudo_insumo = get_insumo_by_nombre(insumo)
     return {x.id: x.nombre for x in pseudo_insumo}
 
 
-@productos.route('create-producto/', methods=['GET', 'POST'])
+@bp.route('create-producto/', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def create_producto():
-    """Registra un producto con todos los datos en la base de datos."""
+    '''Registra un producto con todos los datos en la base de datos.'''
     if request.method == 'POST':
         body = request.json
         if None in body.values() or len(body) != 5:
@@ -97,20 +97,20 @@ def create_producto():
     return redirect(url_for('productos.main'))
 
 
-@productos.route('get-gtin/<gtin>', methods=['GET'])
+@bp.route('get-gtin/<gtin>', methods=['GET'])
 @requiere_inicio_sesion
 def get_gtin(gtin):
-    """Obtiene el producto por gtin."""
+    '''Obtiene el producto por gtin.'''
     gtin_bdd = get_producto_by_gtin(gtin)
     code = None if not gtin_bdd else gtin_bdd.gtin
     response = {'gtin': code}
     return response
 
 
-@productos.route('update-producto/', methods=['GET', 'POST'])
+@bp.route('update-producto/', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def update_producto():
-    """Actualiza el producto, a lo más el precio o status."""
+    '''Actualiza el producto, a lo más el precio o status.'''
     if request.method == 'POST':
         body = request.json
         # id_producto = body['id_producto']
@@ -146,13 +146,13 @@ def update_producto():
     return redirect(url_for('productos.main'))
 
 
-@productos.route('delete-producto/<gtin>')
+@bp.route('delete-producto/<gtin>')
 @requiere_inicio_sesion
 def delete_producto(gtin):
-    """Elimina el producto para siempre.
+    '''Elimina el producto para siempre.
 
     No se puede eliminar si ya hay compras asociadas a este producto.
-    """
+    '''
     producto = get_producto_by_gtin(gtin)
     if producto and producto.transacciones == []:
         elimina(producto)
@@ -163,10 +163,10 @@ def delete_producto(gtin):
     return redirect(url_for('productos.main'))
 
 
-@productos.route('change-status/<gtin>')
+@bp.route('change-status/<gtin>')
 @requiere_inicio_sesion
 def change_status(gtin):
-    """Elimina al producto. Soft Delete."""
+    '''Elimina al producto. Soft Delete.'''
     producto = get_producto_by_gtin(gtin)
     producto.status = not producto.status
     agrega(producto)
@@ -174,10 +174,10 @@ def change_status(gtin):
     return redirect(url_for('productos.main'))
 
 
-@productos.route('create-tipo-producto/', methods=['POST', 'GET'])
+@bp.route('create-tipo-producto/', methods=['POST', 'GET'])
 @requiere_inicio_sesion
 def create_tipo_producto():
-    """Crea un nuevo tipo de producto si no existe."""
+    '''Crea un nuevo tipo de producto si no existe.'''
     if request.method == 'POST':
         body = request.get_json()
         nombre_tipo_producto = body['nombre'].upper()
@@ -191,10 +191,10 @@ def create_tipo_producto():
     return redirect(url_for('productos.main'))
 
 
-@productos.route('create-categoria/', methods=['POST', 'GET'])
+@bp.route('create-categoria/', methods=['POST', 'GET'])
 @requiere_inicio_sesion
 def create_categoria():
-    """Crea una nueva categoria si no existe."""
+    '''Crea una nueva categoria si no existe.'''
     if request.method == 'POST':
         body = request.get_json()#['body']
         nombre_categoria = body['nombre'].title()
@@ -207,7 +207,7 @@ def create_categoria():
     return redirect(url_for('productos.main'))
 
 
-@productos.route('delete-insumo/', methods=['GET', 'POST'])
+@bp.route('delete-insumo/', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def delete_insumo():
     if request.method == 'POST':
@@ -232,7 +232,7 @@ def delete_insumo():
     flash("Insumo eliminado con éxito")
     return redirect(url_for('productos.producto', gtin=producto.gtin))
 
-@productos.route('add-insumo/<gtin>', methods=['GET', 'POST'])
+@bp.route('add-insumo/<gtin>', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def add_insumo(gtin):
     producto = get_producto_by_gtin(gtin)
@@ -253,7 +253,7 @@ def add_insumo(gtin):
     return redirect(url_for('productos.producto', gtin=gtin))
 
 
-@productos.route('administracion/')
+@bp.route('administracion/')
 @requiere_inicio_sesion
 def administracion():
     page = request.args.get('page', default=1, type=int)

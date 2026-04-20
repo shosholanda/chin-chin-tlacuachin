@@ -10,6 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 
 # Crear automáticamente las tablas en mysql
+from src.model.entity.rol import Rol
 from src.model.entity.usuario import Usuario
 # Importar las querys requeridas
 from src.model.repository.repo import *
@@ -18,11 +19,82 @@ from src.model.repository.repo import *
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
 
-@bp.route('/crear-usuario', methods=['GET', 'POST'])
-def create_usuario():
+def requiere_inicio_sesion(vista):
+    '''Requiere que se haya iniciado sesión al usar este decorador.
+
+    Aplica para los usuarios registrados en la página, no personas públicas.
+    '''
+    @functools.wraps(vista)
+    def wrapper(*args, **kwargs):
+        if g.user:
+            return vista(*args, **kwargs)
+        else:
+            flash('Por favor inicia sesión para acceder a esta página.')
+            return redirect(url_for('auth.login'))
+    return wrapper
+
+def no_requiere_inicio_sesion(vista):
+    '''requiere que NO se haya iniciado sesión al usar este decorador.
+    '''
+    @functools.wraps(vista)
+    def wrapper(*args, **kwargs):
+        if g.user:
+            return redirect(url_for('dashboard.main'))
+        else:
+            return vista(*args, **kwargs)
+    return wrapper
+
+
+def admin(vista):
+    '''El usuario logeado tiene permisos de admin en este endpoint'''
+    @functools.wraps(vista)
+    @requiere_inicio_sesion
+    def wrapper(*args, **kwargs):
+        usuario = g.user
+        if usuario.is_admin():
+            return vista(*args, **kwargs)
+        else:
+            flash("No tienes permisos de admin para ver esta página")
+            return redirect(url_for('dashboard.main'))
+            
+    return wrapper
+
+def worker(vista):
+    '''El usuario logeado tiene permisos de trabajador en este endpoint'''
+    @functools.wraps(vista)
+    @requiere_inicio_sesion
+    def wrapper(*args, **kwargs):
+        usuario = g.user
+        if usuario.is_worker():
+            return vista(*args, **kwargs)
+        else:
+            flash("Debes ser un trabajador para ver esta página")
+            return redirect(url_for('dashboard.main'))
+            
+    return wrapper
+
+def client(vista):
+    '''El usuario logeado tiene permisos de cliente en este endpoint'''
+    @functools.wraps(vista)
+    @requiere_inicio_sesion
+    def wrapper(*args, **kwargs):
+        usuario = g.user
+        if usuario.is_client():
+            return vista(*args, **kwargs)
+        else:
+            return redirect(url_for('index.main'))
+            
+    return wrapper
+
+
+@bp.route('/register', methods=['GET', 'POST'])
+@no_requiere_inicio_sesion
+def register():
     '''Registra a un usuario en la aplicación WEB.'''
+    # Todos los usuarios se registran como clientes; pero después el
+    # admin puede elevar privilegios (para que admin no vea la contraseña)
+    # O si se la da, que la cambie desde su propia cuenta. (?)
     if request.method == 'POST':
-        print(request.form)
         correo = request.form.get('email')
         contraseña = request.form.get('password')
         nombre = request.form.get('name')
@@ -54,7 +126,7 @@ def create_usuario():
                            fecha_nacimiento=fecha_nacimiento)
             agrega(user)
             flash('Cuenta creada con éxito. Ahora inicia sesión')
-            return redirect(url_for('auth.iniciar_sesion'))
+            return redirect(url_for('auth.login'))
         elif not usuario_bdd.status:
             msg_flash = 'Cuenta desactivada.'
         else:
@@ -63,9 +135,9 @@ def create_usuario():
     return render_template('auth/register.html')
 
 
-# Iniciar sesion
-@bp.route('/iniciar-sesion', methods=['GET', 'POST'])
-def iniciar_sesion():
+@bp.route('/login', methods=['GET', 'POST'])
+@no_requiere_inicio_sesion
+def login():
     '''Inicia sesión verificando que exista el correo y la contraseña.'''
     if request.method == 'POST':
         correo = request.form.get('email')
@@ -75,7 +147,8 @@ def iniciar_sesion():
         if not correo or not contraseña:
             msg_flash = "Escriba un usuario y contraseña"
 
-        usuario_bdd = get_by_id(Usuario, correo)
+        usuario_bdd = get_by_name(Usuario, correo, column='correo')
+        
         if not usuario_bdd:
             msg_flash = "Usuario no existe"
         elif not check_password_hash(usuario_bdd.contraseña, contraseña):
@@ -85,7 +158,8 @@ def iniciar_sesion():
 
         if not msg_flash:
             session.clear()
-            session['usuario'] = usuario_bdd.correo
+            # TODO: JSON serializable
+            session['usuario'] = usuario_bdd.id
             # session['tipo_usuario'] = usuario_bdd.tipo_usuario.nombre
             # if usuario_bdd.sucursal:
             # session['sucursal'] = user.sucursal.nombre
@@ -103,37 +177,9 @@ def cargar_usuarios_logeados():
     else:
         g.user = None
 
-@bp.route('/cerrar-sesion')
+@bp.route('/logout')
+@requiere_inicio_sesion
 def logout():
     '''Termina la sesión y limpia el registro de usuario.'''
     session.clear()
-    return redirect(url_for('home'))
-
-
-def requiere_inicio_sesion(vista):
-    '''Requiere que se haya iniciado sesión al usar este decorador.
-
-    Aplica para los usuarios registrados en la página, no personas públicas.
-    '''
-    @functools.wraps(vista)
-    def wrapper(*args, **kwargs):
-        if g.user is None:
-            return redirect(url_for('home'))
-        else:
-            return vista(*args, **kwargs)
-    return wrapper
-
-
-def admin(vista):
-    '''El usuario logeado tiene permisos de admin'''
-    pass
-    # @functools.wraps(vista)
-    # def wrapper(*args, **kwargs):
-    #     usuario = session.get('usuario')
-    #     if usuario:
-    #         if usuario.rol.nombre == 'admin':
-    #             return "Admin page"
-    #         else:
-    #             return "moral page"
-            
-    # return wrapper
+    return redirect(url_for('index.main'))

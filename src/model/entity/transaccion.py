@@ -1,14 +1,14 @@
-"""Tabla de transacciones."""
-from src import db
+'''Tabla de transacciones.'''
+from src.db import db
 
 
 class Transaccion(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Transaccion
     Imita la cantidad de productos que lleva un cliente.
     Todos los productos en la misma sesión deben tener el mismo identificador.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'transaccion'
@@ -31,12 +31,12 @@ class Transaccion(db.Model):
                  id_referencia,
                  id_producto,
                  cantidad):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.id_referencia = id_referencia
         self.id_producto = id_producto
         self.cantidad = cantidad
 
     # Representación en cadena
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.id_referencia}\t{self.producto.nombre}\t{self.cantidad}'

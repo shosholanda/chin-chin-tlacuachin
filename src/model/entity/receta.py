@@ -1,14 +1,14 @@
-"""Tabla de inventarios."""
-from src import db
+'''Tabla de inventarios.'''
+from src.db import db
 
 
 class Receta(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Receta.
     Las recetas son solamente los insumos que se utilizan para un producto.
     Una lista de insumos por producto.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'receta'
@@ -32,13 +32,13 @@ class Receta(db.Model):
                  id_producto,
                  id_insumo,
                  cantidad):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.id_producto = id_producto
         self.id_insumo = id_insumo
         self.cantidad = cantidad
 
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.producto}\n{self.insumo}\t{self.cantidad}'
     
     def precio_total(self):

@@ -1,14 +1,14 @@
-"""Tabla de gastos."""
-from src import db
+'''Tabla de gastos.'''
+from src.db import db
 import datetime as dt
 
 
 class Gasto(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Gasto
     Un gasto es la resta a las ganacias para mantener activo el negocio.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'gasto'
@@ -32,7 +32,7 @@ class Gasto(db.Model):
                  id_tipo_gasto,
                  cantidad,
                  fecha=dt.datetime.now()):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.descripcion = descripcion
         self.id_tipo_gasto = id_tipo_gasto
         self.cantidad = cantidad
@@ -40,5 +40,5 @@ class Gasto(db.Model):
 
     # Representación en cadena
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.tipo_gasto.nombre}\t{self.cantidad}'

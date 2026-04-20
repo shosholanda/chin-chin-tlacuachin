@@ -1,13 +1,13 @@
-"""Tabla Tipo de producto."""
-from src import db
+'''Tabla Tipo de producto.'''
+from src.db import db
 
 
 class TipoPago(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: TipoPago
     Los diferentes TiposPago disponibles.
-    """
+    '''
 
     # Nombre de la tabla
     __tablename__ = 'tipo_pago'
@@ -20,9 +20,9 @@ class TipoPago(db.Model):
 
     def __init__(self,
                  nombre):
-        """Crea un objeto."""
+        '''Crea un objeto.'''
         self.nombre = nombre
 
     def __repr__(self) -> str:
-        """Representación en cadena de este objeto."""
+        '''Representación en cadena de este objeto.'''
         return f'{self.nombre}'

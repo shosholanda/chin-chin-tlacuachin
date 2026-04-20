@@ -1,15 +1,15 @@
-"""Tabla de ventas."""
+'''Tabla de ventas.'''
 import datetime
-from src import db
+from src.db import db
 
 
 class Venta(db.Model):
-    """Clase que modela una entidad con sus respectivos atributos.
+    '''Clase que modela una entidad con sus respectivos atributos.
 
     Entidad: Venta
     La venta refencia a un grupo de transacciones donde además guarda
     con qué usuario y a qué sucursal.
-    """
+    '''
 
     __tablename__ = 'venta'
     # Número de venta
@@ -39,7 +39,7 @@ class Venta(db.Model):
                  cliente="",
                  notas="",
                  propina=0):
-        """Construye un objeto."""
+        '''Construye un objeto.'''
         self.total = total
         self.id_usuario = id_usuario
         self.id_tipo_pago = id_tipo_pago
@@ -51,5 +51,5 @@ class Venta(db.Model):
 
     # Representación en cadena
     def __repr__(self) -> str:
-        """Representacion en cadena de este objeto."""
+        '''Representacion en cadena de este objeto.'''
         return f'{self.referencia} : ${self.total} - {self.fecha}'

@@ -1,9 +1,9 @@
-"""Controlador para la página de INVENTARIO.
+'''Controlador para la página de INVENTARIO.
 
 El inventario se registran como
 ID | TIPO_ARTICULO | CANTIDAD |
 Sin embargo, se guarda como articulo.
-"""
+'''
 from flask import (
     render_template, Blueprint, flash, redirect, render_template_string, request, url_for
 )
@@ -17,13 +17,13 @@ from src.model.repository.repo import *
 
 from src.controller.auth import requiere_inicio_sesion
 
-inventario = Blueprint('inventario', __name__, url_prefix='/inventario')
+bp = Blueprint('inventario', __name__, url_prefix='/inventario')
 
 
-@inventario.route('/')
+@bp.route('/')
 @requiere_inicio_sesion
 def main():
-    """Página principal de inventario."""
+    '''Página principal de inventario.'''
     page = request.args.get('page', default=1, type=int)
     paginacion= 20
     start = (page-1) * paginacion
@@ -38,10 +38,10 @@ def main():
                            page=page, total=total)
 
 
-@inventario.route('/<id_articulo>', methods=['GET', 'POST'])
+@bp.route('/<id_articulo>', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def articulo(id_articulo):
-    """Página para visualizar solo un articulo."""
+    '''Página para visualizar solo un articulo.'''
     articulo = get_by_id(Articulo, id_articulo)
     if not articulo:
         return redirect(url_for('inventario.main'))
@@ -51,10 +51,10 @@ def articulo(id_articulo):
                            tipo_articulos=tipo_articulos)
 
 
-@inventario.route('get-articulo/<nombre_articulo>', methods=['GET'])
+@bp.route('get-articulo/<nombre_articulo>', methods=['GET'])
 @requiere_inicio_sesion
 def get_articulo(nombre_articulo):
-    """Obtiene el articulo por nombre"""
+    '''Obtiene el articulo por nombre'''
     art = get_by_name(Articulo, nombre_articulo)
     if not art:
         return {'err': 'No se encontró el articulo'}
@@ -63,10 +63,10 @@ def get_articulo(nombre_articulo):
             'cantidad_actual': art.cantidad_actual,
             'status': art.status}
 
-@inventario.route('get-articulos/<nombres_articulos>', methods=['GET'])
+@bp.route('get-articulos/<nombres_articulos>', methods=['GET'])
 @requiere_inicio_sesion
 def get_articulos(nombres_articulos):
-    """Obtiene el articulos que coincidan por nombre"""
+    '''Obtiene el articulos que coincidan por nombre'''
     arts = get_by_name(Articulo, nombres_articulos, all=True)
     return [{'id': art.id,
             'nombre': art.nombre,
@@ -74,7 +74,7 @@ def get_articulos(nombres_articulos):
             'costo_unitario': art.costo_unitario,
             'status': art.status} for art in arts if art.status == 1]
 
-@inventario.route('administrar/')
+@bp.route('administrar/')
 @requiere_inicio_sesion
 def administracion():
     columns = ['ID', 
@@ -114,10 +114,10 @@ def administracion():
     return render_template('cafeteria/table.html', columnas = columns, filas=filas, 
                            page=page, total=total)
 
-@inventario.route('create-tipo-articulo/', methods=('GET', 'POST'))
+@bp.route('create-tipo-articulo/', methods=('GET', 'POST'))
 @requiere_inicio_sesion
 def create_tipo_articulo():
-    """Registra un tipo articulo en la base de datos."""
+    '''Registra un tipo articulo en la base de datos.'''
     if request.method == 'POST':
         body = request.json
         tipo_art = body['tipo_articulo'].upper()
@@ -132,10 +132,10 @@ def create_tipo_articulo():
     return redirect(url_for('inventario.main'))
 
 
-@inventario.route('/create-articulo', methods=('GET', 'POST'))
+@bp.route('/create-articulo', methods=('GET', 'POST'))
 @requiere_inicio_sesion
 def create_articulo():
-    """Registra un articulo con todos los datos en la base de datos."""
+    '''Registra un articulo con todos los datos en la base de datos.'''
     if request.method == 'POST':
         body = request.json
         nom = body['nombre'].strip()
@@ -155,10 +155,10 @@ def create_articulo():
     return redirect(url_for('inventario.main'))
 
 
-@inventario.route('/update-articulo/<id_articulo>', methods=('GET', 'POST'))
+@bp.route('/update-articulo/<id_articulo>', methods=('GET', 'POST'))
 @requiere_inicio_sesion
 def update_articulo(id_articulo):
-    """Registra un articulo con todos los datos en la base de datos."""
+    '''Registra un articulo con todos los datos en la base de datos.'''
     if request.method == 'POST':
         body = request.json
         art = get_by_id(Articulo, id_articulo)
@@ -176,10 +176,10 @@ def update_articulo(id_articulo):
     return redirect(url_for('inventario.main'))
 
 
-@inventario.route('/eliminar-articulo/<id_articulo>')
+@bp.route('/eliminar-articulo/<id_articulo>')
 @requiere_inicio_sesion
 def delete_articulo(id_articulo):
-    """Elimina el articulo para siempre."""
+    '''Elimina el articulo para siempre.'''
     articulo = get_by_id(Articulo, id_articulo)
     if articulo.receta == []:
         elimina(articulo)
@@ -189,10 +189,10 @@ def delete_articulo(id_articulo):
     return redirect(url_for('inventario.main'))
 
 
-@inventario.route('/change-status/<id_articulo>')
+@bp.route('/change-status/<id_articulo>')
 @requiere_inicio_sesion
 def cambiar_status(id_articulo):
-    """Elimina al articulo. Soft Delete."""
+    '''Elimina al articulo. Soft Delete.'''
     articulo = get_by_id(Articulo, id_articulo)
     articulo.status = not articulo.status
     agrega(articulo)
