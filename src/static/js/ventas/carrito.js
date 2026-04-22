@@ -166,9 +166,6 @@ async function sendCart() {
         cartData.push(data);
     }
 
-    let cliente = document.getElementById('client');
-    let notas = document.getElementById('notes');
-    let propina = document.getElementById('tip');
     let total = document.getElementById('total');
     let tipo_pago = document.getElementById('payments');
     tipo_pago = CCT.HTML.getRadioValue(tipo_pago);
@@ -178,11 +175,7 @@ async function sendCart() {
     let shop = {
         cart: cartData,
         total: parseFloat(total.value),
-        tip: parseFloat(propina.value),
-        notes: notas.value,
-        client: cliente.value,
         payment: tipo_pago
-
     }
 
     let response = await CCT.Request.fetch({ url: url, data: shop, type: 'POST'});

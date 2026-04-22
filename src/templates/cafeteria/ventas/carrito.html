@@ -16,16 +16,6 @@
 
 {% block content %}
 <!-- Carrito de compras -->
-<div class="params">
-  <div>
-    {{ mc.label_input("client", "Cliente") }}
-  </div>
-  <div class="campo">
-    {{ mc.label_textarea("notes", "Notas", default="Sin notas", rows="1", cols="40") }}
-  </div>
-  
-  {{ mc.button("Nueva venta...", id="new-venta", href=url_for('ventas.shopcar')) }}
-</div>
 
 <div class="params">
   <div class="campo">
@@ -52,9 +42,6 @@
 
 <div class="params">
   <div class="campo">
-    {{ mc.label_input("tip", "Propina", value="0", size="4px") }}
-  </div>
-  <div class="campo">
     {{ mc.label_input("total", "Total", value="0", disabled="", size="6px") }}
   </div>
   <div id="payments" class="campo">
@@ -69,8 +56,12 @@
   <h4><i>Nota</i>: Revisa que los productos a comprar sean correctos en
     cantidad y descripcion.
   </h4>
-  <p>
-    {{ mc.link("Salir", url_for('ventas.main')) }}
-  </p>
+  <div class="params">
+    <p>
+      {{ mc.link("Salir", url_for('ventas.main')) }}
+    </p>
+    {{ mc.button("Nueva venta...", id="new-venta", href=url_for('ventas.shopcar')) }}
+  </div>
+  
 </div>
 {% endblock %}

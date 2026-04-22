@@ -55,7 +55,7 @@ def fecha():
     else:
         fin = dt.datetime.strptime(end + ' 23:59:59', "%Y-%m-%d %H:%M:%S")
     ventas = get_by_fecha(Venta, ini, fin)
-    if filter != 'NaN':
+    if filter != 'Ninguno':
         ventas = ventas.join(Venta.tipo_pago).filter(TipoPago.id == filter)
     payment = get_by_id(TipoPago, filter)
     total = sum_column(Venta, 'total', ventas)
@@ -76,7 +76,7 @@ def periodo():
     elif timespan == 'month':
         ini = (dt.datetime.now() - dt.timedelta(days=30)).date()
 
-    payments = get_all(TipoPago) + [None]
+    payments = get_all(TipoPago) + ['Ninguno']
     return render_template('cafeteria/ventas/periodo.html', timespan=timespan, filter=payments,
                            ini=ini, fin=fin)
 
@@ -87,30 +87,20 @@ def create_venta():
     '''Registra un venta con todos los datos en la base de datos.'''
     body = request.json
     # {'cart': [{'id_producto': 8, 'cantidad': 3}], 
-    #  'total': '900', 
-    #  'propina': '0', 
-    #  'notas': 'algo', 
-    #  'cliente': '',
+    #  'total': '900',
     #  'tipo_pago': 1}
 
     cart = body['cart']
-    print(body)
+    # print(body)
     if cart == []:
         flash("No hay productos para comprar.")
         return redirect(url_for('ventas.main')) 
     tipo_pago = int(body['payment']) if body['payment'] != None else None
     total = float(body['total'])
-    propina = float(body['tip'])
-    notas = body['notes']
-    cliente = body['client']
 
     nueva_venta = Venta(id_usuario=session['usuario'],
                         id_tipo_pago=tipo_pago,
-                        total=total,
-                        propina=propina,
-                        notas=notas,
-                        cliente=cliente
-                        )
+                        total=total)
     agrega(nueva_venta)
 
     for c in cart:

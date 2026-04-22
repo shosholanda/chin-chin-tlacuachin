@@ -55,10 +55,11 @@ class Usuario(db.Model):
 
     # TODO: desactivar harcode ???
     def is_admin(self):
-        return self.rol.nombre == 'admin'
+        return self.rol.nombre == 'ADMIN'
 
     def is_worker(self):
-        return self.rol.nombre == 'worker'
+        print(self.rol.nombre)
+        return self.rol.nombre == 'WORKER'
 
     def is_client(self):
-        return self.rol.nombre == 'client'
+        return self.rol.nombre == 'CLIENT'

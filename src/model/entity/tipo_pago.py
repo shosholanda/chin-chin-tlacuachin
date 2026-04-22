@@ -12,7 +12,7 @@ class TipoPago(db.Model):
     # Nombre de la tabla
     __tablename__ = 'tipo_pago'
     id = db.Column('id', db.Integer, primary_key=True)
-    nombre = db.Column('nombre', db.String(40), nullable=False, unique=True)
+    nombre = db.Column('nombre', db.String(15), nullable=False, unique=True)
     # Nos dice si sigue estando activo o no el tipo.
     status = db.Column('status', db.Boolean, nullable=False, default=True)
 

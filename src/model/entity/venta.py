@@ -18,11 +18,8 @@ class Venta(db.Model):
     id_usuario = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
     id_tipo_pago = db.Column(db.Integer, db.ForeignKey('tipo_pago.id'))
     # id_sucursal = db.Column(db.Integer, db.ForeignKey('sucursal.id'))
-    cliente = db.Column('cliente', db.String(100))
-    notas = db.Column('notas', db.String(200))
     # Total de la transacción sin propinas
     total = db.Column('total', db.Float(2), nullable=False)
-    propina = db.Column('propina', db.Float(2), nullable=False)
     # Fecha y hora de la transacción
     fecha = db.Column('fecha', db.DateTime)
 
@@ -35,18 +32,12 @@ class Venta(db.Model):
     def __init__(self,
                  id_usuario,
                  id_tipo_pago,
-                 total,
-                 cliente="",
-                 notas="",
-                 propina=0):
+                 total):
         '''Construye un objeto.'''
         self.total = total
         self.id_usuario = id_usuario
         self.id_tipo_pago = id_tipo_pago
         # self.id_sucursal = id_sucursal
-        self.cliente = cliente
-        self.notas = notas
-        self.propina = propina
         self.fecha = datetime.datetime.now()
 
     # Representación en cadena
