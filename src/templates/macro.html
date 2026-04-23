@@ -1,84 +1,73 @@
 {##################################### BASIC HTML ELEMENTS #####################################}
 
 {% macro label(text) -%}
-  <label {% for k in varargs -%} {{ k }} {% endfor -%}
-  {% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
-    {{- text -}}
-  </label>
+<label {% for k in varargs -%} {{ k }} {% endfor -%}
+       {% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
+  {{- text -}}
+</label>
 {%- endmacro %}
 
 {% macro input() -%}
-  <input {% for k in varargs -%} {{ k }} {%- endfor -%}
-  {% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
+<input {% for k in varargs -%} {{ k }} {%- endfor -%}
+       {% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
 {%- endmacro %}
 
 {% macro button(text) -%}
-  <button {% for k in varargs -%} {{ k }} {%- endfor -%}
-  {% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor -%}>
-    {{- text -}}
-  </button>
+<button {% for k in varargs -%} {{ k }} {%- endfor -%}
+	{% for k in kwargs.keys() %} {{ k }}="{{ kwargs[k] }}" {%- endfor -%}>
+  {{- text -}}
+</button>
 {%- endmacro %}
 
 {% macro img(url_img) -%}
-  <img src="{{ url_img }}" {% for k in varargs -%} {{ k }} {%- endfor -%}
-  {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
+<img src="{{ url_img }}" {% for k in varargs -%} {{ k }} {%- endfor -%}
+     {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
 {%- endmacro %}
 
 {% macro link(name, href) -%}
-  <a href="{{ href }}" {% for k in varargs -%} {{ k }} {%- endfor -%}
-  {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
-    {{- name -}}
-  </a>
+<a href="{{ href }}" {% for k in varargs -%} {{ k }} {%- endfor -%}
+   {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
+  {{- name -}}
+</a>
 {%- endmacro %}
 
 {% macro textarea(name) -%}
-  <textarea {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
-    {{- name -}}
-  </textarea>
+<textarea {% for k in kwargs.keys() -%} {{ k }}="{{ kwargs[k] }}" {%- endfor %}>
+  {{- name -}}
+</textarea>
 {%- endmacro %}
 
 
-{####################################### MACROS FUNCIONALES #######################################}
+{####################################### MACROS COMPUESTAS #######################################}
 
 {% macro img_link(url_link, url_img) -%}
-  <div class="img-link">
-    <a href="{{ url_link }}">
-      {{ img(url_img) }}
-    </a>
-  </div>
+<div class="text-center mb-0 mt-0">
+  <a href="{{ url_link }}">
+    {{ img(url_img, **kwargs) }}
+  </a>
+</div>
 {%- endmacro %}
 
-
-{% macro correo() -%}
-  {{ label("Correo electrónico", for="correo") }} 
-  {{ input(type="email", id="email", name="email", placeholder="usuario@correo.com", required="true") }}
-{%- endmacro %}
-
-{% macro contraseña() -%}
-  {{ label("Contraseña", for="contraseña") }}
-  {{ input(type="password", id="password", name="password", placeholder="patito001", required="true") }}
-{%- endmacro %}
-
-{% macro label_input(id, value, type="text") -%}
-  {{ label(value, for=id) }}
-  {{ input(type=type, id=id, name=id, required="true", autocomplete="off", *args, **kwargs)}}
+{% macro input_label(id, value, type="text") -%}
+{{ input(type=type, id=id, name=id, required="true", autocomplete="off", *args, **kwargs)}}
+{{ label(value, for=id) }}
 {%- endmacro %}
 
 {% macro label_textarea(id, value, default="") -%}
-  {{ label(value, for=id) }}
-  {{ textarea(default, id=id, *args, **kwargs) }}
+{{ label(value, for=id) }}
+{{ textarea(default, id=id, *args, **kwargs) }}
 {%- endmacro %}
 
 {% macro label_select(id, value, options=[], selected=None) -%}
-  {{ label(value, for=id)}}
-  <select id="{{ id }}" name="{{ id }}" autocomplete="off">
-    <option disabled hidden selected value="">Seleccionar...</option>
-    {%- for option in options +%}
-    <option value="{{ option.id }}"{% if selected == option.id %} selected {% endif -%}>
-      {{- option -}}
-    </option>
-    {%- endfor %}
-  </select>
+{{ label(value, for=id)}}
+<select id="{{ id }}" name="{{ id }}" autocomplete="off">
+  <option disabled hidden selected value="">Seleccionar...</option>
+  {%- for option in options +%}
+  <option value="{{ option.id }}"{% if selected == option.id %} selected {% endif -%}>
+    {{- option -}}
+  </option>
+  {%- endfor %}
+</select>
 {%- endmacro %}
 
 
@@ -98,7 +87,7 @@
 <div class="popup">
   <p>{{ message }}</p>
   {% for b in actions -%}
-    {{ button(b.name, id=b.id)}}
+  {{ button(b.name, id=b.id)}}
   {% endfor %}
 </div>
 {%- endmacro %}
@@ -106,60 +95,60 @@
 
 {% macro table(columnas=[], filas=[], extra=None) -%}
 <table>
-    <tr>
-        {%- for columna in columnas %}
-        <th> {{ columna }}  </th>
-        {%- endfor %}
-    </tr>
-    {%- for fila in filas %}
-    <tr>
-        {%- for d in fila.data %}
-        <td> 
-            {{ d | safe }}
-        </td>
-        {%- endfor %}
-    </tr>
+  <tr>
+    {%- for columna in columnas %}
+    <th> {{ columna }}  </th>
     {%- endfor %}
+  </tr>
+  {%- for fila in filas %}
+  <tr>
+    {%- for d in fila.data %}
+    <td> 
+      {{ d | safe }}
+    </td>
+    {%- endfor %}
+  </tr>
+  {%- endfor %}
 
-    {%- if extra %}
-    {%- for fila in extra %}
-    <tr>
-      {% for e in fila.data %}
-      <td>{{ e }}</td>
-      {% endfor %}
-    </tr>
-    {%- endfor %}
-    {%- endif %}
+  {%- if extra %}
+  {%- for fila in extra %}
+  <tr>
+    {% for e in fila.data %}
+    <td>{{ e }}</td>
+    {% endfor %}
+  </tr>
+  {%- endfor %}
+  {%- endif %}
 </table>
 {%- endmacro %}
 
 
 {####################################### MACROS AUXILIARES #######################################}
 {% macro as_id(text) %}
-  {{- text.strip().lower().replace(' ', '-') -}}
+{{- text.strip().lower().replace(' ', '-') -}}
 {% endmacro %}
 
 {% macro disabled(condition) %}
-  {%- if condition %}disabled
-  {%- endif -%}
+{%- if condition %}disabled
+{%- endif -%}
 {%- endmacro %}
 
 {% macro checked(condition) %}
-  {%- if condition %}checked
-  {%- endif -%}
+{%- if condition %}checked
+{%- endif -%}
 {%- endmacro %}
 
 {% macro format_number(number) %}
-  {%- if not number -%}No
-  {%- elif number % 1 == 0 -%}
-  {{- "{0:,g}".format(number) -}} {% else %}
-  {{- "{:,.2f}".format(number) -}}
-  {%- endif -%}
+{%- if not number -%}No
+{%- elif number % 1 == 0 -%}
+{{- "{0:,g}".format(number) -}} {% else %}
+{{- "{:,.2f}".format(number) -}}
+{%- endif -%}
 {% endmacro %}
 
 {% macro format_date(date) %}
-  <span>{{ date.strftime('%a %d %b %Y') }}</span>
-  <span>{{ date.strftime('%I:%M %p') }}</span>
+<span>{{ date.strftime('%a %d %b %Y') }}</span>
+<span>{{ date.strftime('%I:%M %p') }}</span>
 {% endmacro %}
 
 {% macro crop_text(text, limit, endstr="") -%}
@@ -176,6 +165,45 @@
 {% endmacro %}
 
 {####################################### OTRAS MACROS #######################################}
+
+{% macro flash_messages() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+  {% if category == 'Ok' %}
+  <i class="fas fa-check-circle me-2"></i>
+  {% elif category == 'Alerta' %}
+  <i class="fas fa-exclamation-triangle me-2"></i>
+  {% elif category == 'Ojo' %}
+  <i class="fas fa-exclamation-circle me-2"></i>
+  {% elif category == 'Info' %}
+  <i class="fas fa-info-circle me-2"></i>
+  {% else %}
+  <i class="fas fa-bell me-2"></i>
+  {% endif %}
+  <strong>{{ message|capitalize }}.</strong>
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro insertar_img_tit_descr(url_img, title, description) %}
+<div class="col-lg-6 col-xxl-4 mb-5">
+  <div class="card bg-light border-0 h-100">
+    <div class="card-body text-center p-4 p-lg-5 pt-0 pt-lg-0">
+      <div class="bg-primary bg-gradient text-black rounded-3 mb-4 mt-n4"
+	   style="display: inline-flex; align-items: center; justify-content: center; width: auto; padding: 10px;">
+	{{ img(url_img) }}
+      </div>
+      <h2 class="fs-4 fw-bold">{{ title }}</h2>
+      <p class="mb-0">{{ description }}</p>
+    </div>
+  </div>
+</div>	
+{% endmacro %}
 
 {% macro create_item(producto={}) -%}
 <div class="item" id="{{ producto.id }}">

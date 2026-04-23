@@ -93,7 +93,6 @@ def register():
     '''Registra a un usuario en la aplicación WEB.'''
     # Todos los usuarios se registran como clientes; pero después el
     # admin puede elevar privilegios (para que admin no vea la contraseña)
-    # O si se la da, que la cambie desde su propia cuenta. (?)
     if request.method == 'POST':
         correo = request.form.get('email')
         contraseña = request.form.get('password')
@@ -106,7 +105,7 @@ def register():
                   apellido_materno, fecha_nacimiento]
 
         if None in fields:
-            flash("Rellena todos los campos por favor")
+            flash("Rellena todos los campos por favor", "danger")
             return render_template('auth/register.html')
 
         nombre = nombre.strip().title()
@@ -125,13 +124,13 @@ def register():
                            # id_sucursal=None,
                            fecha_nacimiento=fecha_nacimiento)
             agrega(user)
-            flash('Cuenta creada con éxito. Ahora inicia sesión')
+            flash('Cuenta creada con éxito. Ahora inicia sesión', 'success')
             return redirect(url_for('auth.login'))
         elif not usuario_bdd.status:
             msg_flash = 'Cuenta desactivada.'
         else:
             msg_flash = 'Usuario ya existe'
-            flash(msg_flash)
+            flash(msg_flash, 'danger')
     return render_template('auth/register.html')
 
 
@@ -149,9 +148,7 @@ def login():
 
         usuario_bdd = get_by_name(Usuario, correo, column='correo')
         
-        if not usuario_bdd:
-            msg_flash = "Usuario no existe"
-        elif not check_password_hash(usuario_bdd.contraseña, contraseña):
+        if not usuario_bdd or not check_password_hash(usuario_bdd.contraseña, contraseña):
             msg_flash = 'Usuario o contraseña incorrecta'
         elif not usuario_bdd.status:
             msg_flash = 'Cuenta de usuario suspendida'
@@ -164,7 +161,7 @@ def login():
             # if usuario_bdd.sucursal:
             # session['sucursal'] = user.sucursal.nombre
             return redirect(url_for('dashboard.main'))
-        flash(msg_flash)
+        flash(msg_flash, category='danger')
     return render_template('auth/login.html')
 
 

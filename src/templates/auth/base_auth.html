@@ -1,20 +1,44 @@
 {% extends 'base.html' %}
-{% import 'macro.html' as mc %}
+{% import 'macro.html' as m %}
 
-{% block header %}
-<div class="encabezado">
-  <div class="icon">
-    <a href="{{ url_for('index.main') }}">
-      {{ mc.img('../../static/img/alpha/Cafe.png',
-      alt="Tlacuachin_Logo.png") }}
-    </a>
+{%- block body -%}
+<body class="bg-primary">
+   <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container px-lg-5">
+      <a class="navbar-brand" href="{{ url_for('index.main') }}">
+	{{ m.img(url_for('static', filename='img/tlacuachin-logo.png'), style="height: 2em") }}
+
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+	<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Registrarse</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar sesión</a></li>
+	</ul>
+      </div>
+    </div>
+  </nav>
+  
+  <div id="layoutAuthentication">
+    <div id="layoutAuthentication_content">
+      <main>
+	<div class="container">
+          <div class="row justify-content-center">	    
+            {% block content %}
+	    {% endblock %}
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="layoutAuthentication_footer">
+      <footer class="py-4 bg-light mt-auto">
+        <div class="container-fluid px-4">
+          <div class="d-flex align-items-center justify-content-center small">
+            <div class="text-muted">Copyright &copy; Chin Chin Tlacuachin 2025</div>
+          </div>
+        </div>
+      </footer>
+    </div>
   </div>
-</div>
+</body>
 {% endblock %}
-
-{%+ block content %}
-<form class="center card" method="POST" autocomplete="off">
-  {%+ block campos %}
-  {%- endblock %}
-</form>
-{%- endblock %}

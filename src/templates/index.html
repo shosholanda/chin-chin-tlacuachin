@@ -1,41 +1,59 @@
 {% extends 'base.html' %}
-{% import 'macro.html' as mc %}
+{% import 'macro.html' as m %}
 
-{% block header %}
-<div class="params">
-  
-  <div>
-    <a href="{{ url_for('auth.login') }}">
-      <h2>Iniciar sesión</h2>
-    </a>
-  </div>
-  
-  <div>
-    <a href="{{ url_for('auth.register') }}">
-      <h2>Registrarse</h2>
-    </a>
-  </div>
-</div>
+{% block title %} Chín Chín tlacuachín {% endblock %}
 
-<div >
-  <a href="{{ url_for('index.main') }}">
-    {{ mc.img('../../static/img/ChinChinTlacuachin.jpg',
-    alt="Tlacuachin_Logo.png", class='fit') }}
-  </a>
-</div>
+
+{% block body %}
+<body>
+  <!-- Responsive navbar-->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container px-lg-5">
+      <a class="navbar-brand" href="{{ url_for('index.main') }}">
+	{{ m.img(url_for('static', filename='img/tlacuachin-logo.png'), style="height: 2em") }}
+
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+	<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Registrarse</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar sesión</a></li>
+	</ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header-->
+  <header class="py-5">
+    <div class="container px-lg-5">
+      {{ m.img(url_for('static', filename='img/ChinChinTlacuachin.jpg'), class='img-fluid') }}
+      <div class="p-4 p-lg-5 bg-light rounded-3 text-center">
+	<h3>Contamos con los siguientes productos</h3>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Content-->
+  <section class="pt-4">
+    <div class="container px-lg-5">
+      <!-- Page Features-->
+      <div class="row gx-lg-5">
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/cup_coffe.svg'), 'Café', 'Todos los tipos de Café') }}
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/croissant.svg'), 'Pan artesanal', 'Varios tipos de pan') }}
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/glass_water.svg'), 'Cerveza artesanal', 'Standard Input') }}
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/takeout_drink.svg'), 'Frappés', 'Varios tipos de pan') }}
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/hamburger.svg'), 'Baguettes', 'Especiales de la casa') }}
+	{{ m.insertar_img_tit_descr(url_for('static', filename='img/icons/tea.svg'), 'Té', 'Varios tipos de té') }}
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-5 bg-dark">
+    <div class="container">
+      <p class="m-0 text-center text-white">Copyright &copy; Chin Chin Tlacuachin 2025</p>
+    </div>
+  </footer>
+
+</body>
 {% endblock %}
-
-{%+ block content %}
-<form class="center" method="POST" autocomplete="off">
-  {%+ block campos %}
-  {%- endblock %}
-</form>
-{%- endblock %}
-
-
-{%+ block footer -%}
-<div class="clearfix"></div>
-&lAarr; &copy; Todos los derechos reservados &rAarr;
-<br>
-<small>chinchin.tlacuachin.@hotmail.com</small>
-{%- endblock %}

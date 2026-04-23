@@ -41,6 +41,7 @@
 
 
 * Notas importantes:
+** Docker
 Con un docker, bajamos mysql como
 
 #+begin_src yaml
@@ -91,3 +92,21 @@ Y ya si necesitamos dumpear la data.
 #+begin_src bash
   mysql < bdd.sql
 #+end_src
+
+** Flash messages
+Cada flash es de que un texto así seco, podemos darle colorcitos así
+bonitos dependiendo de la categoria. Ah, si siempre estuvo ahí,
+category= False el segundo argumento. Ahora que usamoso bootstrap
+vamos a tener que darle colorcitos (categoria) a cada flash. Aquí
+dejamos las categorias que segun colorea la macro ~flash_messages()~.
+
+switch category: 
++ 'success' :: Color verde
++ 'danger' :: Color rojo
++ 'warning' :: Color amarillo
++ 'info' :: Color azul
++ 'otro' :: 
+
+
+No puedo definir mis categiras pq bootstrap a fuerzas tiene sus clases
+de colores que van en inglés.

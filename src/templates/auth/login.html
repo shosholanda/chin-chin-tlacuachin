@@ -1,17 +1,30 @@
 {% extends 'auth/base_auth.html' %}
+{% import 'macro.html' as m %}
 
 {%+ block title %}Iniciar sesión{% endblock %}
 
-{% block campos -%}
-<h1>Iniciar sesión</h1>
-
-<div class="campo">
-  {{ mc.correo() }}
+{%+ block content -%}
+<div class="col-lg-5">
+  <div class="card shadow-lg border-0 rounded-lg mt-5">
+    <div class="card-header"><h3 class="text-center font-weight-light my-4">Iniciar sesión</h3></div>
+    <div class="card-body">
+      <form method="POST" autocomplete="off">
+        <div class="form-floating mb-3">
+	  {{ m.input_label("email", "Correo electrónico", type="email", placeholder="micorreo@cuenta.com", class="form-control") }}
+        </div>
+        <div class="form-floating mb-3">
+	  {{ m.input_label("password", "Contraseña", type="password", placeholder="", class="form-control") }}
+        </div>
+        <div class="d-flex align-items-center justify-content-center mt-4 mb-0">
+          <button class="btn btn-primary" type="submit">Login</button>
+        </div>
+      </form>
+    </div>
+    {{ m.flash_messages() }}
+    <div class="card-footer text-center py-3">
+      <div class="small"><a href="{{ url_for('auth.register') }}">¿No tienes una cuenta? ¡Crea una!</a></div>
+    </div>
+  </div>
 </div>
-<div class="campo">
-  {{ mc.contraseña() }}
-</div>
+{% endblock %}
 
-<input class="lightbutton" type="submit" value="iniciar">
-
-{%- endblock %}
