@@ -9,7 +9,7 @@ from flask import (
 from src.model.repository.repo import *
 from src.model.entity.usuario import Usuario
 
-from src.controller.auth import requiere_inicio_sesion
+from src.controller.auth import requiere_inicio_sesion, admin
 # Bibliotecas de seguridad
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -20,80 +20,71 @@ bp = Blueprint('perfil', __name__, url_prefix='/perfil')
 @requiere_inicio_sesion
 def main():
     '''Página principal de productos.'''
-    correo = session['usuario']
-    usuario = get_by_id(Usuario, correo)
+    id_usuario = session['usuario']
+    usuario = get_by_id(Usuario, id_usuario)
     return render_template('cafeteria/perfil/perfil.html', usuario=usuario)
 
-# Cómo hacer para que se pueda ver otros perfiles?
-# @bp.route('<username>/', methods=['GET', 'POST'])
-# @requiere_inicio_sesion
-# def usuario(username):
-#     '''Página para visualizar solo un producto.'''
-#     usuario = get_by_id(Usuario, username)
-#     if not usuario: 
-#         return redirect(url_for('dashboard.main'))
-#     return render_template('cafeteria/perfil/perfil.html', usuario=usuario)
+@bp.route('change-profile-photo')
+@requiere_inicio_sesion
+def change_photo():
+    pass
 
 @bp.route('update', methods=['GET', 'POST'])
 @requiere_inicio_sesion
 def update():
     if request.method == 'POST':
-        body = request.json
-        nombre = body['nombre']
-        apellido_paterno = body['apellido_paterno']
-        apellido_materno = body['apellido_materno']
-        fecha_nacimiento = body['fecha_nacimiento']
+        correo = request.form.get('correo')
+        nombre = request.form.get('nombre')
+        apellido_paterno = request.form.get('apellido_paterno')
+        apellido_materno = request.form.get('apellido_materno')
+        fecha_nacimiento = request.form.get('fecha_nacimiento')
 
-        fields = [nombre, apellido_materno, apellido_paterno, fecha_nacimiento]
+        fields = [nombre, apellido_materno, apellido_paterno, fecha_nacimiento, correo]
         if None in fields:
-            flash("Llena todos los campos por favor no seas tonoto")
-        else:
-            correo = session['usuario']
-            usuario = get_by_id(Usuario, correo)
-            if usuario == None:
-                flash("No se puede actualizar a este usuario porque es None")
-            else:
-                usuario.nombre = nombre
-                usuario.apellido_paterno = apellido_paterno
-                usuario.apellido_materno = apellido_materno
-                usuario.fecha_nacimiento = fecha_nacimiento
-                agrega(usuario)
-                flash("Se actualizó el usuario correctamente")
+            flash("Llena todos los campos por favor no seas tonoto", category='warning')
+            return redirect(url_for('perfil.main'))
+        
+        id_usuario = session['usuario']
+        usuario = get_by_id(Usuario, id_usuario)
 
+        usuario.correo = correo
+        usuario.nombre = nombre.title()
+        usuario.apellido_paterno = apellido_paterno.title()
+        usuario.apellido_materno = apellido_materno.title()
+        usuario.fecha_nacimiento = fecha_nacimiento
+        agrega(usuario)
+        
+        flash("Se actualizó el usuario correctamente", category='success')
     return redirect(url_for('perfil.main'))
 
-@bp.route('delete')
-@requiere_inicio_sesion
-def deactivate():
-    '''Soft delete para no evitar registros.'''
-    correo = session['usuario']
-    usuario = get_by_id(Usuario, correo)
-    soft_delete(usuario)
-    session.clear()
-    return redirect(url_for('home'))
-    # Puta perra madre porque no redirecciona
-    # return redirect(url_for('auth.logout'))
+@bp.route('delete/<int:id_usuario>', methods=['POST'])
+@admin
+def deactivate(id_usuario):
+    '''Soft delete porque todo está relacionado al usuario. Solo el
+    admin puede desactivar.
 
-@bp.route('change-pwd/', methods=['GET', 'POST'])
+    '''
+    usuario = get_by_id(Usuario, id_usuario)
+    soft_delete(usuario)
+    
+
+@bp.route('change-pwd/', methods=['POST'])
 @requiere_inicio_sesion
 def change_pass():
-    if request.method == 'POST':
+    usuario = get_by_id(Usuario, session['usuario'])
 
-        usuario = get_by_id(Usuario, session['usuario'])
+    old_pwd = request.form.get('current_password')
+    new_pwd= request.form.get('new_password')
+    conf_pwd = request.form.get('confirm_password')
 
-        old_pwd = request.form.get('old-pwd')
-        old_pwd2 = request.form.get('old-pwd2')
-        new_pwd = request.form.get('new-pwd')
-
-        if old_pwd2 != old_pwd:
-            flash("Las contraseñas no coinciden")
-        elif not(check_password_hash(usuario.contraseña, old_pwd) and check_password_hash(usuario.contraseña, old_pwd2)):
-            flash("Contraseña no coincide con la contraseña previamente guardada.")
-        else:
-            usuario.contraseña = generate_password_hash(new_pwd)
-            agrega(usuario)
-            flash("Contraseña cambiada con éxito")
-        
+    if new_pwd != conf_pwd:
+        flash("Las contraseñas no coinciden")
+    elif not check_password_hash(usuario.contraseña, old_pwd):
+        flash("Contraseña no coincide con la contraseña previamente guardada.")
+    else:
+        usuario.contraseña = generate_password_hash(new_pwd)
+        agrega(usuario)
+        flash("Contraseña cambiada con éxito")
     return redirect(url_for('perfil.main'))
 
 

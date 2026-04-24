@@ -1,62 +1,144 @@
 {% extends 'base.html' %}
+{% import 'macro.html' as m %}
 
 {% block title -%}Dashboard{%- endblock %}
+{% block scripts %}
+<!-- <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" /> -->
+{% endblock %}
 
-{% block header %}
-<div class="encabezado">
-  <div class="icon">
-    <a href="{{ url_for('dashboard.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/home.svg') }}" alt="Home">
-      <p class="tag">Inicio</p>
+{% block body %}
+<body class="sb-nav-fixed">
+  <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <!-- Navbar Brand-->
+    <a class="navbar-brand ps-2" href="{{ url_for('dashboard.main') }}">
+      {{ m.img(url_for('static', filename='img/tlacuachin-logo.png'), style="height: 2em") }}
+      <small>Chín Chín Tlacuachín</small>
     </a>
+    <!-- Sidebar Toggle-->
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+    <!-- Navbar Search-->
+    <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+      <div class="input-group">
+        <input class="form-control" type="text" placeholder="Buscar..." aria-label="Buscar..." aria-describedby="btnNavbarSearch" />
+        <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i class="fas fa-search"></i></button>
+      </div>
+    </form>
+    <!-- Navbar-->
+    <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+          <li><a class="dropdown-item" href="{{ url_for('perfil.main') }}">Configuración</a></li>
+          <li><hr class="dropdown-divider" /></li>
+          <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Cerrar Sesión</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+  <div id="layoutSidenav">
+    <div id="layoutSidenav_nav">
+      <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+        <div class="sb-sidenav-menu">
+          <div class="nav">
+	    <div class="sb-sidenav-menu-heading">Inicio</div>
+            <a class="nav-link" href="{{ url_for('dashboard.main') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+              Dashboard
+            </a>
+            <div class="sb-sidenav-menu-heading">Ventas</div>
+            <a class="nav-link" href="{{ url_for('ventas.shopcar') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+              Nueva venta
+            </a>
+            <div class="sb-sidenav-menu-heading">Reportes</div>
+            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+              <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+              Ventas
+              <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+            </a>
+            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+              <nav class="sb-sidenav-menu-nested nav">
+		<!-- TODO: deben estar en el controlador de reportes  -->
+                <a class="nav-link" href="{{ url_for('ventas.main') }}">Ventas de hoy</a>
+                <a class="nav-link" href="{{ url_for('ventas.main') }}">Personalizado</a>
+              </nav>
+            </div>
+            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePages" aria-expanded="false" aria-controls="collapsePages">
+              <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+              Productos
+              <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+            </a>
+            <div class="collapse" id="collapsePages" aria-labelledby="headingTwo" data-bs-parent="#sidenavAccordion">
+              <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
+                <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#pagesCollapseAuth" aria-expanded="false" aria-controls="pagesCollapseAuth">
+                  Estado
+                  <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="pagesCollapseAuth" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordionPages">
+                  <nav class="sb-sidenav-menu-nested nav">
+		    <!-- TODO: deben estar en reportes  -->
+                    <a class="nav-link" href="{{ url_for('productos.main') }}">Login</a>
+                    <a class="nav-link" href="{{ url_for('productos.main') }}">Register</a>
+                    <a class="nav-link" href="{{ url_for('productos.main') }}">Forgot Password</a>
+                  </nav>
+                </div>
+                <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#pagesCollapseError" aria-expanded="false" aria-controls="pagesCollapseError">
+                  Top productos
+                  <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="pagesCollapseError" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordionPages">
+                  <nav class="sb-sidenav-menu-nested nav">
+                    <a class="nav-link" href="401.html">401 Page</a>
+                    <a class="nav-link" href="404.html">404 Page</a>
+                    <a class="nav-link" href="500.html">500 Page</a>
+                  </nav>
+                </div>
+              </nav>
+            </div>
+	    {% if g.user.is_admin() %}
+            <div class="sb-sidenav-menu-heading">Administración</div>
+            <a class="nav-link" href="{{ url_for('productos.main') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+              Productos
+            </a>
+            <a class="nav-link" href="{{ url_for('inventario.main') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+              Inventario
+            </a>
+	    <a class="nav-link" href="{{ url_for('gastos.main') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+              Gastos
+            </a>
+	    <!-- TODO: Crear la página de usuarios -->
+	    <a class="nav-link" href="{{ url_for('perfil.main') }}">
+              <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+              Usuarios
+            </a>
+	    {% endif %}
+          </div>
+        </div>
+        <div class="sb-sidenav-footer">
+          <div class="small">Accediste como:</div>
+          {{ g.user.nombre }}
+        </div>
+      </nav>
+    </div>
+    <div id="layoutSidenav_content">
+      <main>
+        <div class="container-fluid px-4">
+	  {% block content %}
+	  {% endblock %}
+        </div>
+      </main>
+      {{ m.white_footer() }}
+    </div>
   </div>
-  <div class="icon">
-    <a href="{{ url_for('ventas.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/cost.svg') }}" alt="Ventas">
-      <p class="tag">Ventas</p>
-    </a>
-  </div>
-  <!-- <div class="icon"> -->
-  <!--   <a href="{{ url_for('dashboard.main' ) }}"> -->
-  <!--     <img src="../../static/img/icons/group.svg" alt="Clientes"> -->
-  <!--     <p class="tag">Clientes</p> -->
-  <!--   </a> -->
-  <!-- </div> -->
-  <div class="icon">
-    <a href="{{ url_for('inventario.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/apple.svg') }}" alt="Inventario">
-      <p class="tag">Inventario</p>
-    </a>
-  </div>
-  <div class="icon">
-    <a href="{{ url_for('productos.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/fastfood.svg') }}" alt="Productos">
-      <p class="tag">Productos</p>
-    </a>
-  </div>
-  <div class="icon">
-    <a href="{{ url_for('gastos.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/cash.svg') }}" alt="Gastos">
-      <p class="tag">Gastos</p>
-    </a>
-  </div>
-  <!-- <div class="icon"> -->
-    <!--   <a href="{{ url_for('dashboard.main' ) }}"> -->
-      <!--     <img src="../../static/img/icons/settings.svg" alt="Configuracion"> -->
-      <!--     <p class="tag">Configuración</p> -->
-      <!--   </a> -->
-    <!-- </div> -->
-  <div class="icon">
-    <a href="{{ url_for('reportes.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/chart.svg') }}" alt="Reportes">
-      <p class="tag">Reportes</p>
-    </a>
-  </div>
-  <div class="icon">
-    <a href="{{ url_for('perfil.main' ) }}">
-      <img src="{{ url_for('static', filename='img/icons/person.svg') }}" alt="Perfil">
-      <p class="tag">Cuenta</p>
-    </a>
-  </div>
-</div>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+  {#
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+  <script src="assets/demo/chart-area-demo.js"></script>
+  <script src="assets/demo/chart-bar-demo.js"></script>
+#}
+</body>
 {% endblock %}

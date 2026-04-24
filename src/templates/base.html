@@ -7,64 +7,20 @@
     <meta name="description" content="" />
     <meta name="author" content="" />
     <link rel="shortcut icon" href="{{url_for('static', filename='img/icons/cup_coffe.svg')}}">
-    <!-- Old stylesheet -->
-    <!-- <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}"> -->
     <link href="https://cdn.jsdelivr.net/npm/startbootstrap-sb-admin@7.0.7/dist/css/styles.css" rel="stylesheet" />
     <!-- Titulo de la página -->
     <title>{%+ block title %}Chín Chín Tlacuachín{%- endblock %}</title>
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% block script %}
+    {% endblock %}
     <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
-    <!-- Scripts cargados -->
-    {%+ block script %} {% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
   </head>
 
   <!-- Aqui va todo el código  -->
   {%+ block body %}
-  <!-- <body> -->
-    <!--   <script>0</script> -->
-    <!-- <header> -->
-      <!--   <\!-- Titulos de la pagina -\-> -->
-	<!--   {%+ block header %} -->
-	<!--   {% endblock %} -->
-	<!--   <hr> -->
-	<!-- </header> -->
-    <!-- <nav> -->
-      <!--   <\!-- Barra de navegación -\-> -->
-	<!--   {%+ block nav %} -->
-	<!--   {%- endblock %} -->
-	<!-- </nav> -->
-    <!-- <main> -->
-      <!--   <\!-- Contenido principal de la página -\-> -->
-	<!--   <aside> -->
-	  <!-- 	{%+ block aside %} -->
-	  <!-- 	{%- endblock %} -->
-	  <!--   </aside> -->
-	<!--   <section> -->
-	  <!-- 	<\!-- Mensajes de error -\-> -->
-	    <!-- 	{%+ for category, message in get_flashed_messages(with_categories=True) -%} -->
-	    <!-- 	<div class="{{ category }}"> -->
-	      <!--       {{ message }} -->
-	      <!-- 	</div> -->
-	    <!-- 	{%- endfor %} -->
-	    <!--   </section> -->
-	<!--   {%+ block content %} -->
-	<!--   {%- endblock %} -->
-	<!--   <article> -->
-	  <!-- 	{%+ block article %} -->
-	  <!-- 	{% endblock %} -->
-	  <!--   </article> -->
-	<!--   <div class="overlay" id="overlay"> -->
-	  <!-- 	{%+ block overlay %} -->
-	  <!-- 	{%- endblock %} -->
-	  <!--   </div> -->
-	<!-- </main> -->
-    <!-- <footer> -->
-      <!--   <\!-- Pie de página -\-> -->
-	<!--   {%+ block footer -%} -->
-	<!--   {%- endblock %} -->
-	<!-- </footer> -->
-    <!-- </body> -->
+  <!-- Scripts cargados -->
   {%- endblock %}
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 </html>

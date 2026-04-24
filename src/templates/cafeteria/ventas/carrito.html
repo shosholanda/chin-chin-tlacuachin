@@ -1,17 +1,10 @@
 {% extends 'cafeteria/ventas/base_venta.html' %}
-{% import 'macro.html' as mc %}
-
-{% block header -%}
-<!-- Otra cosa -->
-{% endblock %}
+{% import 'macro.html' as m %}
 
 {% block script -%}
 {{ super() }}
 <script type="text/javascript" src="{{ url_for('static', filename='js/ventas/carrito.js') }}"></script>
 {%- endblock %}
-
-{% block nav %}
-{% endblock %}
 
 
 {% block content %}
@@ -19,7 +12,7 @@
 
 <div class="params">
   <div class="campo">
-    {{ mc.label_input("gtin-code", "Código GTIN") }}
+    {{ m.input_label("gtin-code", "Código GTIN") }}
     <div id="suggestions" url="{{ url_for('ventas.get_gtins', pseudogtin='')}}" style="display: none;">
       <ul id="suggestions-list">
         <!-- Aquí se muestran las sugerencias de las búsquedas -->
@@ -28,10 +21,10 @@
   </div>
 
   <div class="campo">
-    {{ mc.label_input("quantity", "Cantidad", type="number", min="1", value="1") }}
+    {{ m.input_label("quantity", "Cantidad", type="number", min="1", value="1") }}
   </div>
   <div class="campo">
-    {{ mc.button("Agregar", id="add-cart") }}
+    {{ m.button("Agregar", id="add-cart") }}
   </div>
 </div>
 
@@ -42,13 +35,13 @@
 
 <div class="params">
   <div class="campo">
-    {{ mc.label_input("total", "Total", value="0", disabled="", size="6px") }}
+    {{ m.input_label("total", "Total", value="0", disabled="", size="6px") }}
   </div>
   <div id="payments" class="campo">
-    {{ mc.radio_button("payments", tipo_pagos , autocomplete="off", requested="true") }}
+    {{ m.radio_button("payments", tipo_pagos , autocomplete="off", requested="true") }}
   </div>
   <div class="campo">
-    {{ mc.button("Realizar compra", id="buy-cart", url= url_for('ventas.create_venta')) }}
+    {{ m.button("Realizar compra", id="buy-cart", url= url_for('ventas.create_venta')) }}
   </div>
 </div>
 
@@ -58,9 +51,9 @@
   </h4>
   <div class="params">
     <p>
-      {{ mc.link("Salir", url_for('ventas.main')) }}
+      {{ m.link("Salir", url_for('ventas.main')) }}
     </p>
-    {{ mc.button("Nueva venta...", id="new-venta", href=url_for('ventas.shopcar')) }}
+    {{ m.button("Nueva venta...", id="new-venta", href=url_for('ventas.shopcar')) }}
   </div>
   
 </div>

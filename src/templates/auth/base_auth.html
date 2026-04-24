@@ -7,7 +7,6 @@
     <div class="container px-lg-5">
       <a class="navbar-brand" href="{{ url_for('index.main') }}">
 	{{ m.img(url_for('static', filename='img/tlacuachin-logo.png'), style="height: 2em") }}
-
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -31,13 +30,7 @@
       </main>
     </div>
     <div id="layoutAuthentication_footer">
-      <footer class="py-4 bg-light mt-auto">
-        <div class="container-fluid px-4">
-          <div class="d-flex align-items-center justify-content-center small">
-            <div class="text-muted">Copyright &copy; Chin Chin Tlacuachin 2025</div>
-          </div>
-        </div>
-      </footer>
+      {{ m.white_footer() }}
     </div>
   </div>
 </body>

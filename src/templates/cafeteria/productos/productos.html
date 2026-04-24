@@ -18,7 +18,7 @@
     <div id="dropdown-content" class="dropdown-content">
       <h2>Crear producto</h2>
       <div class="campo">
-        {{ mc.label_input(id="name", value="Nombre") }}
+        {{ mc.input_label(id="name", value="Nombre") }}
       </div>
 
       <div class="mini-form">
@@ -28,7 +28,7 @@
         {{ mc.button("Crear nueva categoria...", id="create-new-category-button")}}
         <div id="category-form">
           <div class="campo">
-            {{ mc.label_input("new-category", "Nueva categoria") }}
+            {{ mc.input_label("new-category", "Nueva categoria") }}
             {{ mc.button("Crear categoria", id="create-category-button") }}
           </div>
         </div>
@@ -41,17 +41,17 @@
         {{ mc.button("Crear nuevo tipo de producto", id="create-new-product-type-button")}}
         <div id="product-type-form">
           <div class="campo">
-            {{ mc.label_input("new-product-type", "Nuevo tipo de producto") }}
+            {{ mc.input_label("new-product-type", "Nuevo tipo de producto") }}
             {{ mc.button("Crear tipo", id="create-product-type-button") }}
           </div>
         </div>
       </div>
 
       <div class="campo">
-        {{ mc.label_input("price", "Precio") }}
+        {{ mc.input_label("price", "Precio") }}
       </div>
       <div class="campo">
-        {{ mc.label_input("gtin", "GTIN") }}
+        {{ mc.input_label("gtin", "GTIN") }}
       </div>
       {{ mc.button("Añadir nuevo producto", id="create-product-button") }}
     </div>

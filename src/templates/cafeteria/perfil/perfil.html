@@ -1,11 +1,7 @@
 {% extends 'cafeteria/base_dashboard.html' %}
-{% import 'macro.html' as mc %}
+{% import 'macro.html' as m %}
 
 {% block script %}
-<script type="text/javascript" src="{{ url_for('static', filename='js/modules/HTML.js') }}"></script>
-<script type="text/javascript" src="{{ url_for('static', filename='js/modules/Text.js') }}"></script>
-<script type="text/javascript" src="{{ url_for('static', filename='js/modules/Event.js') }}"></script>
-<script type="text/javascript" src="{{ url_for('static', filename='js/modules/Request.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/perfil/perfil.js') }}"></script>
 {% endblock %}
 
@@ -13,65 +9,167 @@
 
 
 {% block content %}
-<h1>{{ usuario.full_name() }}</h1>
-<p>
-    Email: <i>{{ usuario.correo }}</i>
-</p>
-<h3>Informacion</h3>
-<div class="columns container">
-    <div class="col">
-        <div class="campo">
-            {{ mc.label_input('name', 'Nombre(s)', value=usuario.nombre)}}
+<div class="container-fluid px-4">
+  <h1 class="mt-4">Mi Perfil</h1>
+  <ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item">Dashboard</li>
+    <li class="breadcrumb-item active">Perfil</li>
+  </ol>
+  
+  {{ m.flash_messages() }}
+  <div class="row">
+    <!-- Profile Information Card -->
+    <div class="col-xl-4">
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-user-circle me-1"></i>
+          Foto de Perfil
         </div>
-        <div class="campo">
-            {{ mc.label_input('first-name', 'Apellido P', value=usuario.apellido_paterno)}}
+        <div class="card-body text-center">
+          <div class="mb-3">
+            {% if usuario.url_img %}
+            <img src="{{ url_for('static', filename='uploads/' + usuario.url_img) }}" 
+                 alt="Profile Photo" 
+                 class="img-fluid rounded-circle" 
+                 style="width: 150px; height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
+                 style="width: 150px; height: 150px;">
+              <i class="fas fa-user fa-4x text-white"></i>
+            </div>
+            {% endif %}
+          </div>
+          <h5 class="mb-1">{{ usuario.nombre }} {{ usuario.apellido_paterno }}</h5>
+          <p class="text-muted mb-3">{{ usuario.correo }}</p>
+	  
+          <button class="btn btn-outline-primary btn-sm" id="upload-photo-btn">
+            <i class="fas fa-camera me-1"></i> Cambiar foto
+          </button>
         </div>
-        <div class="campo">
-            {{ mc.label_input('last-name', 'Apellido M', value=usuario.apellido_materno)}}
-        </div>
-        <div class="campo">
-            {{ mc.label_input('birthday', 'Cumpleaños', value=usuario.fecha_nacimiento, type='date')}}
-        </div>
+      </div>
     </div>
-    <hr>
-    <div class="col">
-        {{ mc.img(url_for('static', filename='img/icons/croissant.svg', class="bound-box")) }}
-        <p>Foto de perfil</p>
+    
+    <!-- Personal Information Card -->
+    <div class="col-xl-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-address-card me-1"></i>
+          Información Personal
+        </div>
+        <div class="card-body">
+	  
+          <form id="profile-form" method="POST" action="{{ url_for('perfil.update') }}">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="small mb-1 fw-bold" for="nombre">
+                  <i class="fas fa-user me-1"></i>Nombre
+                </label>
+                <input class="form-control" id="nombre" name="nombre" 
+                       type="text" value="{{ usuario.nombre }}" required>
+              </div>
+              <div class="col-md-3">
+                <label class="small mb-1 fw-bold" for="apellido_paterno">
+                  Apellido Paterno
+                </label>
+                <input class="form-control" id="apellido_paterno" name="apellido_paterno" 
+                       type="text" value="{{ usuario.apellido_paterno }}" required>
+              </div>
+              <div class="col-md-3">
+                <label class="small mb-1 fw-bold" for="apellido_materno">
+                  Apellido Materno
+                </label>
+                <input class="form-control" id="apellido_materno" name="apellido_materno" 
+                       type="text" value="{{ usuario.apellido_materno }}">
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="small mb-1 fw-bold" for="correo">
+                  <i class="fas fa-envelope me-1"></i>Correo Electrónico
+                </label>
+                <input class="form-control" id="correo" name="correo" 
+                       type="email" value="{{ usuario.correo }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="small mb-1 fw-bold" for="fecha_nacimiento">
+                  <i class="fas fa-calendar-alt me-1"></i>Fecha de Nacimiento
+                </label>
+                <input class="form-control" id="fecha_nacimiento" name="fecha_nacimiento" 
+                       type="date" value="{{ usuario.fecha_nacimiento if usuario.fecha_nacimiento else '' }}">
+              </div>
+            </div>
+            
+            <hr class="my-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <button type="submit" class="btn btn-primary" id="update-data">
+                <i class="fas fa-save me-1"></i>Guardar Cambios
+              </button>
+              <button type="button" class="btn btn-outline-danger" id="cancel-changes">
+                <i class="fas fa-undo-alt me-1"></i>Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Security Card -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-shield-alt me-1"></i>
+          Seguridad
+        </div>
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h6 class="mb-1">Cambiar Contraseña</h6>
+              <p class="small text-muted mb-0">Actualiza tu contraseña regularmente para mantener tu cuenta segura</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+              <button class="btn btn-outline-warning" id="password-change-button" 
+                      data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                <i class="fas fa-key me-1"></i>Cambiar Contraseña
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 
-
-<div class="params">
-    <div class="campo">
-        {{ mc.button('Actualizar informacion', id='update-data', url=url_for('perfil.update'))}}
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title" id="changePasswordModalLabel">
+          <i class="fas fa-key me-2"></i>Cambiar Contraseña
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{{ url_for('perfil.change_pass') }}" autocomplete="off">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="current_password" class="form-label">Contraseña Actual</label>
+            <input type="password" class="form-control" id="current_password" name="current_password" required>
+          </div>
+          <div class="mb-3">
+            <label for="new_password" class="form-label">Nueva Contraseña</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" required>
+            <div class="form-text">Mínimo 8 caracteres, incluyendo números y letras</div>
+          </div>
+          <div class="mb-3">
+            <label for="confirm_password" class="form-label">Confirmar Nueva Contraseña</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-warning">Actualizar Contraseña</button>
+        </div>
+      </form>
     </div>
-    <div class="campo">
-        {{ mc.button('Desactivar cuenta', id='deactivate-account', url=url_for('perfil.deactivate'))}}
-    </div>
-    <div class="campo">
-        {{ mc.button('Cambiar contraseña', id='password-change-button', url=url_for('perfil.change_pass'))}}
-    </div>
-    <div class="campo">
-        {{ mc.link('Cerrar sesión', url_for('auth.logout'))}}
-    </div>
+  </div>
 </div>
-{% endblock %}
-
-{% block overlay %}
-<div class="popup">
-    <form method="POST" action="{{ url_for('perfil.change_pass')}}" >
-        <div class="campo">
-            {{ mc.label_input('old-pwd', 'Contraseña anterior', type='password')}}
-        </div>
-        <div class="campo">
-            {{ mc.label_input('old-pwd2', 'Confirmar antigua contraseña', type='password') }}
-        </div>
-        <div class="campo">
-            {{ mc.label_input('new-pwd', 'Nueva contraseña')}}
-        </div>
-        {{ mc.button('Cancelar', id='cancel', type='button')}}
-        {{ mc.button('Cambiar contraseña', type='submit')}}
-    </form>
-</div>
-
 {% endblock %}

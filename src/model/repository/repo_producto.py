@@ -7,11 +7,9 @@ def get_producto_by_gtin(gtin):
     """Regresa el producto con el gtin especificado."""
     return Producto.query.filter(Producto.gtin == gtin).first()
 
-
 def get_subgtin(gtin):
     """Regresa los productos que contengan el código gtin."""
     return Producto.query.filter(Producto.gtin.contains(gtin))
-
 
 def get_subgtin_and_status(gtin):
     """Regresa los productos activos que contengan gtin."""

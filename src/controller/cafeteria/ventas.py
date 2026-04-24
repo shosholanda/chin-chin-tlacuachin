@@ -35,50 +35,50 @@ def main():
     return render_template('cafeteria/ventas/ventas.html',
                            ventas=ventas, page=page, total=total)
 
-@bp.route('fecha/', methods=['GET'])
-@requiere_inicio_sesion
-def fecha():
-    '''Visualiza las últimas ventas realizadas en el periodo timespan'''
-    fin = ini = filter = None
-    start = request.args.get('start-date')
-    end = request.args.get('end-date')
-    filter = request.args.get('filter')
-    period = request.args.get('period')
+# @bp.route('fecha/', methods=['GET'])
+# @requiere_inicio_sesion
+# def fecha():
+#     '''Visualiza las últimas ventas realizadas en el periodo timespan'''
+#     fin = ini = filter = None
+#     start = request.args.get('start-date')
+#     end = request.args.get('end-date')
+#     filter = request.args.get('filter')
+#     period = request.args.get('period')
 
-    ini = dt.datetime.strptime(start, "%Y-%m-%d")
-    if period == 'day':
-        fin = dt.datetime.strptime(start + ' 23:59:59', "%Y-%m-%d %H:%M:%S")
-    elif period == 'week':
-        fin = ini + dt.timedelta(days=8)
-    elif period == 'month':
-        fin = ini + dt.timedelta(days=30)
-    else:
-        fin = dt.datetime.strptime(end + ' 23:59:59', "%Y-%m-%d %H:%M:%S")
-    ventas = get_by_fecha(Venta, ini, fin)
-    if filter != 'Ninguno':
-        ventas = ventas.join(Venta.tipo_pago).filter(TipoPago.id == filter)
-    payment = get_by_id(TipoPago, filter)
-    total = sum_column(Venta, 'total', ventas)
-    return render_template('cafeteria/ventas/tabla.html', ventas=ventas, payment=payment, total=total)
+#     ini = dt.datetime.strptime(start, "%Y-%m-%d")
+#     if period == 'day':
+#         fin = dt.datetime.strptime(start + ' 23:59:59', "%Y-%m-%d %H:%M:%S")
+#     elif period == 'week':
+#         fin = ini + dt.timedelta(days=8)
+#     elif period == 'month':
+#         fin = ini + dt.timedelta(days=30)
+#     else:
+#         fin = dt.datetime.strptime(end + ' 23:59:59', "%Y-%m-%d %H:%M:%S")
+#     ventas = get_by_fecha(Venta, ini, fin)
+#     if filter != 'Ninguno':
+#         ventas = ventas.join(Venta.tipo_pago).filter(TipoPago.id == filter)
+#     payment = get_by_id(TipoPago, filter)
+#     total = sum_column(Venta, 'total', ventas)
+#     return render_template('cafeteria/ventas/tabla.html', ventas=ventas, payment=payment, total=total)
 
 
-@bp.route('periodo/', methods=['GET'])
-@requiere_inicio_sesion
-def periodo():
-    '''Visualiza las últimas ventas realizadas en el periodo timespan'''
-    today = dt.date.today()
-    timespan = request.args.get('period', 'day', str)
-    ini = fin = today
-    if timespan == 'day':
-        pass
-    elif timespan == 'week':
-        ini = (dt.datetime.now() - dt.timedelta(days=7)).date()
-    elif timespan == 'month':
-        ini = (dt.datetime.now() - dt.timedelta(days=30)).date()
+# @bp.route('periodo/', methods=['GET'])
+# @requiere_inicio_sesion
+# def periodo():
+#     '''Visualiza las últimas ventas realizadas en el periodo timespan'''
+#     today = dt.date.today()
+#     timespan = request.args.get('period', 'day', str)
+#     ini = fin = today
+#     if timespan == 'day':
+#         pass
+#     elif timespan == 'week':
+#         ini = (dt.datetime.now() - dt.timedelta(days=7)).date()
+#     elif timespan == 'month':
+#         ini = (dt.datetime.now() - dt.timedelta(days=30)).date()
 
-    payments = get_all(TipoPago) + ['Ninguno']
-    return render_template('cafeteria/ventas/periodo.html', timespan=timespan, filter=payments,
-                           ini=ini, fin=fin)
+#     payments = get_all(TipoPago) + ['Ninguno']
+#     return render_template('cafeteria/ventas/periodo.html', timespan=timespan, filter=payments,
+#                            ini=ini, fin=fin)
 
 
 @bp.route('create-venta/', methods=['POST'])

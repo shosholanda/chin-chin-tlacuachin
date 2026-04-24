@@ -23,6 +23,7 @@ class Usuario(db.Model):
     # werkzeug.security genera un hash de este tamaño
     contraseña = db.Column('contraseña', db.String(162), nullable=False)
     fecha_nacimiento = db.Column('fecha_nacimiento', db.Date, nullable=False)
+    url_img = db.Column('url_img', db.String(100), default=None)
 
     # Soft Delete: Todo esta relacionado a un usuario
     status = db.Column('status', db.Boolean, default=1, nullable=False)
@@ -58,7 +59,6 @@ class Usuario(db.Model):
         return self.rol.nombre == 'ADMIN'
 
     def is_worker(self):
-        print(self.rol.nombre)
         return self.rol.nombre == 'WORKER'
 
     def is_client(self):

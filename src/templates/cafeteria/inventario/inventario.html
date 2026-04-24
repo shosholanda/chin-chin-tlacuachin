@@ -18,7 +18,7 @@
     <div id="dropdown-content" class="dropdown-content">
       <h2>Nuevo Artículo</h2>
       <div class="campo">
-        {{ mc.label_input("name", "Nombre") }}
+        {{ mc.input_label("name", "Nombre") }}
       </div>
       <div class="mini-form">
         <div class="campo">
@@ -27,27 +27,27 @@
         {{ mc.button('Crear nuevo tipo', id='create-new-type') }}
         <div id="category-form">
           <div class="campo">
-            {{ mc.label_input("new-article-type", "Nuevo tipo articulo" ) }}
+            {{ mc.input_label("new-article-type", "Nuevo tipo articulo" ) }}
           </div>
           {{ mc.button("Crear tipo articulo", id="create-type-button", url=url_for('inventario.create_tipo_articulo'))
           }}
         </div>
       </div>
       <div class="campo">
-        {{ mc.label_input("present-quantity","Cantidad Actual") }}
+        {{ mc.input_label("present-quantity","Cantidad Actual") }}
       </div>
       <div class="campo">
-        {{ mc.label_input("unit", "Unidad", maxlength="2", size="4") }}
+        {{ mc.input_label("unit", "Unidad", maxlength="2", size="4") }}
       </div>
       <div class="campo">
-        {{ mc.label_input("cost-per-unit", "Costo por unidad") }}
+        {{ mc.input_label("cost-per-unit", "Costo por unidad") }}
       </div>
       <p>(Opcional)</p>
       <div class="campo">
-        {{ mc.label_input("min", "Minimo", type="number", min="1", value="1") }}
+        {{ mc.input_label("min", "Minimo", type="number", min="1", value="1") }}
       </div>
       <div class="campo">
-        {{ mc.label_input("max", "Maximo", type="number", min="1") }}
+        {{ mc.input_label("max", "Maximo", type="number", min="1") }}
       </div>
       {{ mc.button("Añadir nuevo articulo", id="create-article-button", url=url_for('inventario.create_articulo')) }}
     </div>

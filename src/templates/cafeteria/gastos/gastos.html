@@ -25,14 +25,14 @@
           <button id="create-new-type">Crear nuevo tipo </button>
           <div id="type-product-form" class="hidden-form">
             <div class="campo">
-              {{ mc.label_input("new-expense-type", "Nuevo tipo de gasto") }}
+              {{ mc.input_label("new-expense-type", "Nuevo tipo de gasto") }}
             </div>
             {{ mc.button("Crear tipo", id="create-type-button", url=url_for('gastos.create_tipo_gasto') ) }}
           </div>
         </div>
   
         <div class="campo">
-          {{ mc.label_input("quantity", "Cantidad") }}
+          {{ mc.input_label("quantity", "Cantidad") }}
         </div>
   
         <div class="campo">
@@ -40,7 +40,7 @@
           autocomplete="off") }}
         </div>
         <div class="campo">
-          {{ mc.label_input("register-date", "Fecha", type="date") }}
+          {{ mc.input_label("register-date", "Fecha", type="date") }}
         </div>
   
         {{ mc.button("Añadir nuevo gasto", id="create-gasto-button", url=url_for('gastos.create_gasto')) }}

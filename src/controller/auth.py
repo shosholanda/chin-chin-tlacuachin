@@ -29,8 +29,7 @@ def requiere_inicio_sesion(vista):
         if g.user:
             return vista(*args, **kwargs)
         else:
-            flash('Por favor inicia sesión para acceder a esta página.')
-            return redirect(url_for('auth.login'))
+            return redirect(url_for('index.main'))
     return wrapper
 
 def no_requiere_inicio_sesion(vista):
@@ -83,7 +82,6 @@ def client(vista):
             return vista(*args, **kwargs)
         else:
             return redirect(url_for('index.main'))
-            
     return wrapper
 
 
@@ -120,8 +118,6 @@ def register():
                            nombre=nombre,
                            apellido_paterno=apellido_paterno,
                            apellido_materno=apellido_materno,
-                           # id_tipo_usuario=1,
-                           # id_sucursal=None,
                            fecha_nacimiento=fecha_nacimiento)
             agrega(user)
             flash('Cuenta creada con éxito. Ahora inicia sesión', 'success')
@@ -157,9 +153,7 @@ def login():
             session.clear()
             # TODO: JSON serializable
             session['usuario'] = usuario_bdd.id
-            # session['tipo_usuario'] = usuario_bdd.tipo_usuario.nombre
-            # if usuario_bdd.sucursal:
-            # session['sucursal'] = user.sucursal.nombre
+            
             return redirect(url_for('dashboard.main'))
         flash(msg_flash, category='danger')
     return render_template('auth/login.html')
