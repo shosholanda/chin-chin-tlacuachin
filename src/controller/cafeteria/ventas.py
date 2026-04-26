@@ -146,7 +146,8 @@ def update_venta(referencia):
 def get_gtins(pseudogtin):
     '''Obtiene los gtins que contengan en este orden el gtin.'''
     gtins = get_subgtin_and_status(pseudogtin)
-    return {'gtins': {x.gtin: f'{x.nombre} {x.categoria.nombre} {x.tipo_producto.nombre}' for x in gtins}}
+    gtins = {'gtins': {x.gtin: f'{x.nombre} {x.categoria.nombre} {x.tipo_producto.nombre}' for x in gtins}}
+    return gtins
 
 
 @bp.route('get-gtin/<gtin>', methods=["GET"])

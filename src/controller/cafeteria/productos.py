@@ -21,37 +21,31 @@ from src.model.repository.repo import *
 from src.model.repository.repo_producto import *
 from src.model.repository.repo_articulo import get_insumo_by_nombre
 
-from src.controller.auth import requiere_inicio_sesion
+from src.controller.auth import requiere_inicio_sesion, admin
 
 bp = Blueprint('productos', __name__, url_prefix='/productos')
 
 
 @bp.route('/')
-@requiere_inicio_sesion
+@admin
 def main():
     '''Página principal de productos.'''
-    page = request.args.get('page', default=1, type=int)
-    paginacion= 20
-    start = (page-1) * paginacion
-    end = start + paginacion
-    total = count_rows(Producto, status=True)//paginacion 
-
-    categorias = get_all(Categoria, status=True)
-    tipos = get_all(TipoProducto, status=True)
-    productos = get_all(Producto, limit=paginacion, offset=start, column='gtin', status=True)
+    categorias = get_all(Categoria, status=True, order_by='nombre')
+    tipos = get_all(TipoProducto, status=True, order_by='nombre')
+    productos = get_all(Producto, order_by='nombre')
 
     return render_template('cafeteria/productos/productos.html',
                            categorias=categorias,
                            tipo_productos=tipos,
-                           productos=productos,
-                           page=page, total=total)
+                           productos=productos)
 
 
-@bp.route('<gtin>/', methods=['GET', 'POST'])
+@bp.route('<id_producto>/', methods=['GET', 'POST'])
+# @admin_o_trabajador
 @requiere_inicio_sesion
-def producto(gtin):
+def producto(id_producto):
     '''Página para visualizar solo un producto.'''
-    producto = get_producto_by_gtin(gtin)
+    producto = get_by_id(Producto, id_producto)
     if not producto: 
         return redirect(url_for('productos.main'))
     return render_template('cafeteria/productos/producto.html',
@@ -67,82 +61,77 @@ def get_insumo(insumo):
     return {x.id: x.nombre for x in pseudo_insumo}
 
 
-@bp.route('create-producto/', methods=['GET', 'POST'])
-@requiere_inicio_sesion
+@bp.route('create-producto/', methods=['POST'])
+@admin
 def create_producto():
     '''Registra un producto con todos los datos en la base de datos.'''
-    if request.method == 'POST':
-        body = request.json
-        if None in body.values() or len(body) != 5:
-            flash("Rellena todos los campos", category="error")
-            return redirect(url_for('productos.main'))
-        gtin = body['gtin']
-        if get_producto_by_gtin(gtin):
-            flash("Ya existe el producto con este gtin", category="error")
-            return redirect(url_for('productos.main'))
-        nombre = body['nombre'].title()
-        categoria = body['categoria']
-        tipo_producto = body['tipo_producto']
-        precio = body['precio']
-        try:
-            id_categoria = int(categoria)
-            id_tipo_producto = int(tipo_producto)
-            precio = float(precio)
-        except ValueError:
-            flash("Solo ingresa dígitos en precio tonoto.", category="error")
-            return redirect(url_for('productos.main'))
-        producto = Producto(gtin, nombre, id_categoria, id_tipo_producto, precio)
-        agrega(producto)
-        flash("Producto agregado correctamente", category="success")
+
+    body = request.form
+    nombre = body['nombre'].title()
+    categoria = body['id_categoria']
+    tipo_producto = body['id_tipo_producto']
+    precio = body['precio']
+
+    fields = [nombre, categoria, tipo_producto, precio]
+    
+    if None in fields or len(fields) != 4:
+        flash("Rellena todos los campos", category="danger")
+        return redirect(url_for('productos.main'))
+
+    try:
+        id_categoria = int(categoria)
+        id_tipo_producto = int(tipo_producto)
+        precio = float(precio)
+    except ValueError:
+        flash("Solo ingresa dígitos en precio tonoto.", category="danger")
+        return redirect(url_for('productos.main'))
+
+    producto = Producto(nombre, id_categoria, id_tipo_producto, precio)
+    prod_in_db = get_producto(producto)
+    if prod_in_db:
+        flash(f"Ya existe un producto exactamente igual: ID: {prod_in_db.id}", category="danger")
+        return redirect(url_for('productos.main'))
+    
+    agrega(producto)
+    flash("Producto creado correctamente", category="success")
     return redirect(url_for('productos.main'))
 
 
-@bp.route('get-gtin/<gtin>', methods=['GET'])
-@requiere_inicio_sesion
-def get_gtin(gtin):
-    '''Obtiene el producto por gtin.'''
-    gtin_bdd = get_producto_by_gtin(gtin)
-    code = None if not gtin_bdd else gtin_bdd.gtin
-    response = {'gtin': code}
-    return response
-
-
-@bp.route('update-producto/', methods=['GET', 'POST'])
-@requiere_inicio_sesion
+@bp.route('update-producto/', methods=['POST'])
+@admin
 def update_producto():
     '''Actualiza el producto, a lo más el precio o status.'''
-    if request.method == 'POST':
-        body = request.json
-        # id_producto = body['id_producto']
-        # nombre = body['nombre']
-        gtin = body['gtin']
-        precio = body['precio']
+    body = request.json
+    # id_producto = body['id_producto']
+    # nombre = body['nombre']
+    gtin = body['gtin']
+    precio = body['precio']
 
-        used_gtin = get_producto_by_gtin(gtin)
-
-        if round(used_gtin.precio, 2) != round(precio, 2):
-            nuevo_gtin = used_gtin.gtin[:-len(str(math.trunc(precio)))] + str(math.trunc(precio))
-            if used_gtin.transacciones == []:
-                used_gtin.gtin = nuevo_gtin
-                used_gtin.precio = precio
-                flash("Producto actualizado a " + nuevo_gtin+ " sin duplicar")
-                agrega(used_gtin)
-            else:
-                nuevo_producto = Producto(nuevo_gtin, 
-                                        used_gtin.nombre,
-                                        used_gtin.id_categoria,
-                                        used_gtin.id_tipo_producto,
-                                        precio)
-                agrega(nuevo_producto)
-                # Duplicar receta
-                for a in used_gtin.receta:
-                    agrega(Receta(nuevo_producto.id, a.id_insumo, a.cantidad))
-                used_gtin.status = False
-                agrega(used_gtin)
-                flash("Precio de producto cambiado a " + nuevo_gtin)
+    used_gtin = get_producto_by_gtin(gtin)
+    
+    if round(used_gtin.precio, 2) != round(precio, 2):
+        nuevo_gtin = used_gtin.gtin[:-len(str(math.trunc(precio)))] + str(math.trunc(precio))
+        if used_gtin.transacciones == []:
+            used_gtin.gtin = nuevo_gtin
+            used_gtin.precio = precio
+            flash("Producto actualizado a " + nuevo_gtin+ " sin duplicar")
+            agrega(used_gtin)
         else:
-            flash("Ningun cambio realizado", category='info')
-            return redirect(url_for('productos.producto', gtin=gtin))
+            nuevo_producto = Producto(nuevo_gtin, 
+                                      used_gtin.nombre,
+                                      used_gtin.id_categoria,
+                                      used_gtin.id_tipo_producto,
+                                      precio)
+            agrega(nuevo_producto)
+            # Duplicar receta
+            for a in used_gtin.receta:
+                agrega(Receta(nuevo_producto.id, a.id_insumo, a.cantidad))
+            used_gtin.status = False
+            agrega(used_gtin)
+            flash("Precio de producto cambiado a " + nuevo_gtin)
+    else:
+        flash("Ningun cambio realizado", category='info')
+        return redirect(url_for('productos.producto', gtin=gtin))
     return redirect(url_for('productos.main'))
 
 
@@ -159,7 +148,7 @@ def delete_producto(gtin):
         flash("El producto se eliminó exitosamente", category="success")
     else:
         flash('''No se puede borrar el producto porque YA EXISTE UNA venta hecha con este producto.
-              Puedes "ocultarlo" desactivando el status.''', category="error")
+              Puedes "ocultarlo" desactivando el status.''', category="danger")
     return redirect(url_for('productos.main'))
 
 
@@ -174,36 +163,32 @@ def change_status(gtin):
     return redirect(url_for('productos.main'))
 
 
-@bp.route('create-tipo-producto/', methods=['POST', 'GET'])
-@requiere_inicio_sesion
+@bp.route('create-tipo-producto/', methods=['POST'])
+@admin
 def create_tipo_producto():
     '''Crea un nuevo tipo de producto si no existe.'''
-    if request.method == 'POST':
-        body = request.get_json()
-        nombre_tipo_producto = body['nombre'].upper()
+    nombre_tipo_producto = request.form.get('nombre').upper()
 
-        if not get_by_name(TipoProducto, nombre_tipo_producto):
-            nuevo_tipo = TipoProducto(nombre_tipo_producto)
-            agrega(nuevo_tipo)
-            flash("Tipo creado correctamente:" + nombre_tipo_producto, category="success")
-        else:
-            flash("Ya existe un tipo con este nombre: " + nombre_tipo_producto, category="error")
+    if not get_by_name(TipoProducto, nombre_tipo_producto):
+        nuevo_tipo = TipoProducto(nombre_tipo_producto)
+        agrega(nuevo_tipo)
+        flash(f"Tipo {nuevo_tipo} creado correctamente", category="success")
+    else:
+        flash("Ya existe un tipo llamado {nombre_tipo_producto}", category="danger")
     return redirect(url_for('productos.main'))
 
 
-@bp.route('create-categoria/', methods=['POST', 'GET'])
-@requiere_inicio_sesion
+@bp.route('create-categoria/', methods=['POST'])
+@admin
 def create_categoria():
     '''Crea una nueva categoria si no existe.'''
-    if request.method == 'POST':
-        body = request.get_json()#['body']
-        nombre_categoria = body['nombre'].title()
-        if not get_by_name(Categoria, nombre_categoria):
-            nueva_categoria = Categoria(nombre_categoria)
-            agrega(nueva_categoria)
-            flash("Categoria creada: " + nueva_categoria.nombre, category="success")
-        else:
-            flash("Ya existe una categoria con este nombre", category="error")
+    nombre_categoria = request.form.get('nombre').title()
+    if not get_by_name(Categoria, nombre_categoria):
+        nueva_categoria = Categoria(nombre_categoria)
+        agrega(nueva_categoria)
+        flash(f"Categoria {nueva_categoria} creada", category="success")
+    else:
+        flash("Ya existe una categoria con este nombre", category="danger")
     return redirect(url_for('productos.main'))
 
 
@@ -240,7 +225,6 @@ def add_insumo(gtin):
         flash("No se encontró el producto para agregar el insumo")
         return redirect(url_for('productos.main' ))
     if request.method == 'POST':
-        print(request.form)
         id_articulo = request.form.get('id_articulo', type=int)
         cant = request.form.get('quantity', type=float)
         insumo = get_by_id(Articulo, id_articulo)

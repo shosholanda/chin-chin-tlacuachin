@@ -110,3 +110,7 @@ switch category:
 
 No puedo definir mis categiras pq bootstrap a fuerzas tiene sus clases
 de colores que van en inglés.
+
+** Formularios:
+
+Todo lo que sea de actualizar cosas es formularios. pero estan ocultos

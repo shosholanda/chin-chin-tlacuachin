@@ -1,5 +1,5 @@
 {% extends 'cafeteria/productos/base_productos.html' %}
-{% import 'macro.html' as mc %}
+{% import 'macro.html' as m %}
 
 {% block script -%}
 {{ super() }}
@@ -7,101 +7,232 @@
 {%- endblock %}
 
 
-{% block nav %}
-<div class="toolbar">
-
-  <div class="dropdown">
-    <button id="dropdown-holder">
-      <img src="{{ url_for('static', filename='img/icons/add.svg') }}" alt="Nuevo producto">
-      <p class="tag">Nuevo producto</p>
+{% block content %}
+<!-- Vale cada gota de agua generar el frontend con IA -->
+<div class="container-fluid px-4">
+  <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+    <h1 class="mb-0">Administración de Productos</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProductModal">
+      <i class="fas fa-plus me-2"></i>Nuevo Producto
     </button>
-    <div id="dropdown-content" class="dropdown-content">
-      <h2>Crear producto</h2>
-      <div class="campo">
-        {{ mc.input_label(id="name", value="Nombre") }}
-      </div>
-
-      <div class="mini-form">
-        <div class="campo">
-          {{ mc.label_select("category", "Categoria", categorias) }}
-        </div>
-        {{ mc.button("Crear nueva categoria...", id="create-new-category-button")}}
-        <div id="category-form">
-          <div class="campo">
-            {{ mc.input_label("new-category", "Nueva categoria") }}
-            {{ mc.button("Crear categoria", id="create-category-button") }}
+  </div>
+  {{ m.flash_messages() }}
+  <!-- Product Management Cards -->
+  <div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="card bg-primary text-white mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small">Total Productos</div>
+              <div class="display-6">{{ productos|length }}</div>
+            </div>
+            <i class="fas fa-boxes fa-3x opacity-50"></i>
           </div>
         </div>
       </div>
-
-      <div class="mini-form">
-        <div class="campo">
-          {{ mc.label_select("product-type", "Tipo de producto", tipo_productos) }}
-        </div>
-        {{ mc.button("Crear nuevo tipo de producto", id="create-new-product-type-button")}}
-        <div id="product-type-form">
-          <div class="campo">
-            {{ mc.input_label("new-product-type", "Nuevo tipo de producto") }}
-            {{ mc.button("Crear tipo", id="create-product-type-button") }}
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card bg-success text-white mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small">Productos Activos</div>
+              <div class="display-6">{{ productos|selectattr('status')|list|length }}</div>
+            </div>
+            <i class="fas fa-check-circle fa-3x opacity-50"></i>
           </div>
         </div>
       </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card bg-warning text-white mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small">Categorías</div>
+              <div class="display-6">{{ categorias|length }}</div>
+            </div>
+            <i class="fas fa-tags fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card bg-info text-white mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small">Tipos de Producto</div>
+              <div class="display-6">{{ tipo_productos|length }}</div>
+            </div>
+            <i class="fas fa-cubes fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-      <div class="campo">
-        {{ mc.input_label("price", "Precio") }}
+  <!-- Products Table -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="fas fa-table me-1"></i>
+      Productos Registrados
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table id="productsTable">
+          <thead>
+            <tr>
+              <!-- <th>Código (GTIN)</th> -->
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Tipo Producto</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <!-- <th>Acciones</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            {% for producto in productos %}
+            <tr>
+              <td>
+                <a href="{{ url_for('productos.producto', id_producto=producto.id) }}" 
+                   class="text-decoration-none">
+                  {{ producto.nombre }}
+                </a>
+              </td>
+              <td>
+                <span class="badge bg-secondary">{{ producto.categoria.nombre }}</span>
+              </td>
+              <td>{{ producto.tipo_producto.nombre }}</td>
+              <td class="fw-bold text-success">
+                $ {{ m.format_number(producto.precio) }}
+              </td>
+              <td>
+                {% if producto.status %}
+                <span class="badge bg-success">Activo</span>
+                {% else %}
+                <span class="badge bg-danger">Inactivo</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="campo">
-        {{ mc.input_label("gtin", "GTIN") }}
-      </div>
-      {{ mc.button("Añadir nuevo producto", id="create-product-button") }}
     </div>
   </div>
 </div>
-{% endblock %}
 
-{% block content %}
-<div class="columns center">
-  <div class="col">
-    <h3> Productos activos</h3>
-  </div>
-  <div class="col">
-    <h3><a href=" {{ url_for('productos.administracion') }}">Todos los productos...</a></h3>
+<!-- Create Product Modal -->
+<div class="modal fade" id="createProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-plus-circle me-2"></i>Crear Nuevo Producto
+        </h5>
+	
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+	<form id="createProductForm" method="POST" action="{{ url_for('productos.create_producto') }}" autocomplete="off">
+          <div class="row g-3">
+            <div class="col-md-6">
+	      <label for="name" class="form-label">Nombre del Producto *</label>
+	      <input type="text" class="form-control" id="name" name="nombre" required>
+            </div>
+	    <div class="col-md-6">
+	      <label for="price" class="form-label">Precio *</label>
+	      <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="price" name="precio" 
+		       step="0.01" min="0" required>
+	      </div>
+            </div>
+            <div class="col-md-6">
+	      <label for="category" class="form-label">Categoría *</label>
+	      <div class="input-group">
+		<select class="form-select" id="category" name="id_categoria" required>
+                  <option value="">Seleccionar categoría...</option>
+                  {% for categoria in categorias %}
+                  <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
+                  {% endfor %}
+		</select>
+		<button class="btn btn-outline-secondary" type="button"
+			data-bs-toggle="modal" data-bs-target="#quickCategoryModal">
+                  <i class="fas fa-plus"></i>
+                </button>
+	      </div>
+            </div>
+            <div class="col-md-6">
+	      <label for="product-type" class="form-label">Tipo de Producto *</label>
+	      
+	      <div class="input-group">
+                <select class="form-select" id="product-type" name="id_tipo_producto" required>
+                  <option value="">Seleccionar tipo...</option>
+                  {% for tipo in tipo_productos %}
+                  <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-outline-secondary" type="button"
+			data-bs-toggle="modal" data-bs-target="#quickTypeModal">
+                  <i class="fas fa-plus"></i>
+                </button>
+	      </div>
+            </div>
+          </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">Crear Producto</button>
+      </div>
+      </form>
+    </div>
   </div>
 </div>
-<div class="container">
 
-  <table>
-    <tr>
-      <th> Código </th>
-      <th> Nombre </th>
-      <th> Categoria </th>
-      <th> Tipo Producto</th>
-      <th> Precio </th>
-    </tr>
-    {% for producto in productos %}
-    <tr id="{{ producto.gtin }}">
-      <td>
-        {{ mc.link(mc.crop_text(producto.gtin, 10, "..."), url_for('productos.producto', gtin=producto.gtin)) }}
-      </td>
-      <td> {{ producto.nombre }} </td>
-      <td> {{ producto.categoria.nombre }} </td>
-      <td> {{ producto.tipo_producto.nombre }} </td>
-      <td>$ {{ mc.format_number(producto.precio) }} </td>
-    </tr>
-
-    {% endfor %}
-  </table>
+<!-- Quick Add Category Modal -->
+<div class="modal fade" id="quickCategoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-plus-circle me-2"></i>Agregar Nueva Categoría
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('productos.create_categoria') }}" autocomplete="off" id="quickCategoryForm">
+        <div class="modal-body">
+          <input type="text" class="form-control" name="nombre" placeholder="Nombre de categoría" id="new-category" required>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
-<div class="columns center">
-  <div class="col">
-      {% if page > 1 %}
-      <a href="{{ url_for('productos.main', page=page-1) }}">Anterior</a>
-      {% endif %}
-  </div>
-  <div class="col">
-      {% if page <= total %}
-      <a href="{{ url_for('productos.main', page=page+1) }}">Siguiente</a>
-      {% endif %}
-  </div>
 
+<!-- Quick Add Type Modal -->
+<div class="modal fade" id="quickTypeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-plus-circle me-2"></i>Agregar Nuevo Tipo de Producto
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('productos.create_tipo_producto') }}" autocomplete="off">
+        <div class="modal-body">
+          <input type="text" class="form-control" name="nombre" placeholder="Nombre del tipo" required id="new-product-type">
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-info text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}

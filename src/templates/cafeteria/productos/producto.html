@@ -24,14 +24,14 @@
     <!-- No se puede actualizar porque no se respetaría un precio anterior. -->
     <!-- Tal vez se pueda actualizar el nombre/gtin sin afectar el id, pero entonces todo tendría q ser por id -->
     <!-- {{ mc.label_select('Categoria', categorias, selected=producto.categoria.id ) }} -->
-    {{ mc.label_input("category", "Categoria", disabled="", value=producto.categoria) }}
+    {{ mc.input_label("category", "Categoria", disabled="", value=producto.categoria) }}
   </div>
   <div class="campo">
     <!-- {{ mc.label_select('Tipo de producto', tipos_de_producto, selected=producto.tipo_producto.id ) }} -->
-    {{ mc.label_input("product-type", "Tipo de producto", disabled="", value=producto.tipo_producto) }}
+    {{ mc.input_label("product-type", "Tipo de producto", disabled="", value=producto.tipo_producto) }}
   </div>
   <div class="campo">
-    {{ mc.label_input("price", "Precio", value=mc.format_number(producto.precio)) }}
+    {{ mc.input_label("price", "Precio", value=mc.format_number(producto.precio)) }}
   </div>
   <div class="campo">
     <p>Inversion: ${{ mc.format_number(producto.inversion()) }}</p>
@@ -50,7 +50,7 @@
   </div>
 
   <div class="campo">
-    <!-- Casi lo logro, hacer en label_input() todo esto, pasando como parametro checked y checbox -->
+    <!-- Casi lo logro, hacer en input_label() todo esto, pasando como parametro checked y checbox -->
     {{ mc.label("Activo?", for="status") }}
     {{ mc.input(mc.checked(producto.status), id="status", type="checkbox", name="status", autocomplete="off")}}
   </div>
@@ -71,7 +71,7 @@ copiará al nuevo producto actualizado, donde puedes editar/borrar</p>
 <div class="popup">
     <form method="POST" action="{{ url_for('productos.add_insumo', gtin=producto.gtin)}}" >
         <div class="campo">
-            {{ mc.label_input('article', 'Insumo', url=url_for('inventario.get_articulos', nombres_articulos=""),
+            {{ mc.input_label('article', 'Insumo', url=url_for('inventario.get_articulos', nombres_articulos=""),
               size=80)}}
             <div id="suggestions" url="{{ url_for('ventas.get_gtins', pseudogtin='')}}" style="display: none;">
               <ul id="suggestions-list">
@@ -80,7 +80,7 @@ copiará al nuevo producto actualizado, donde puedes editar/borrar</p>
             </div>
         </div>
         <div class="campo">
-            {{ mc.label_input('quantity', 'Cantidad en unidades', size=3) }}
+            {{ mc.input_label('quantity', 'Cantidad en unidades', size=3) }}
         </div>
         {{ mc.input("hidden", id='id_articulo', name='id_articulo') }}
         {{ mc.button('Cancelar', id='cancel', type='button')}}

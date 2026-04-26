@@ -1,6 +1,6 @@
 '''Consultas en general para poder reutilizar.'''
 from src.db import db
-from sqlalchemy import func
+from sqlalchemy import func, exists
 import datetime as dt
 
 
@@ -33,7 +33,7 @@ def soft_delete(objeto):
 def get_by_id(model, id):
     '''Regresa el registro que coincida con el modelo y con el id.'''
     return model.query.get(id)
-
+    
 
 def get_by_name(model, name, column='nombre', first=True):
     '''Regresa el registro que coincida con el modelo y con el nombre.'''
@@ -74,14 +74,14 @@ def sum_column(model, column, query=None):
         subq = query.c[column] if hasattr(query, 'c') else col
         return db.session.query(func.sum(subq)).select_from(query).scalar() or 0
 
-def get_all(model, limit:int=None, offset:int=None, order:str='ASC', column:str=None, status=False):
+def get_all(model, limit:int=None, offset:int=None, order:str='ASC', order_by:str=None, status=False):
     '''Regresa todos los registros de este modelo.'''
     query = model.query
     if has_column(model, 'status'):
         if status:
             query = query.filter(model.status == 1)
-    if column:
-        col = getattr(model.__table__.columns, column)
+    if order_by:
+        col = getattr(model.__table__.columns, order_by)
         if order == 'DESC':
             query = query.order_by(col.desc())
         else:

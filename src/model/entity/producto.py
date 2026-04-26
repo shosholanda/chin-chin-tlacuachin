@@ -13,7 +13,7 @@ class Producto(db.Model):
     __tablename__ = 'producto'
     # PK
     id = db.Column('id', db.Integer, primary_key=True)
-    gtin = db.Column('gtin', db.String(50), nullable=False, unique=True)
+    # Nombre del producto sin categoria o tipo
     nombre = db.Column('nombre', db.String(200), nullable=False)
     # ID de la categoria
     id_categoria = db.Column(db.Integer,
@@ -39,13 +39,11 @@ class Producto(db.Model):
 
     # Constructor
     def __init__(self,
-                 gtin,
                  nombre,
                  id_categoria,
                  id_tipo_producto,
                  precio):
         '''Crea un objeto.'''
-        self.gtin = gtin
         self.nombre = nombre
         self.id_categoria = id_categoria
         self.id_tipo_producto = id_tipo_producto
@@ -54,7 +52,7 @@ class Producto(db.Model):
     # Representación en cadena
     def __repr__(self) -> str:
         '''Representación en cadena de este objeto.'''
-        return f"{self.gtin}\t{self.nombre}\t${self.precio}"
+        return f"{self.nombre}\t${self.precio}"
     
     def inversion(self):
         '''Regresa el precio de insumos usados en este producto.'''
