@@ -2,6 +2,7 @@
 from src.db import db
 from sqlalchemy import func, exists
 import datetime as dt
+from flask import jsonify
 
 
 def agrega(objeto):
@@ -111,4 +112,6 @@ def get_column(model, name):
     
 def has_column(model, column):
     return hasattr(model.__table__.columns, column)
+
+
 

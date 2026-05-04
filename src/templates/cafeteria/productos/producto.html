@@ -1,91 +1,363 @@
 {% extends 'cafeteria/productos/base_productos.html' %}
-{% import 'macro.html' as mc %}
+{% import 'macro.html' as m %}
 
 {% block script %}
 {{ super() }}
 <script type="text/javascript" src="{{ url_for('static', filename='js/producto/producto.js') }}"></script>
 {% endblock %}
 
-{% block title %}PRODUCTO: {{producto.nombre}} {% endblock %}
+{% block title %} {{ producto.nombre }} {% endblock %}
 
 
 {% block content %}
-<div class="product" id="product" gtin="{{ producto.gtin }}"
-  url-status="{{ url_for('productos.change_status', gtin='')}}" productID="{{ producto.id }}">
-
-  <h3>Producto: <i>{{ producto.gtin }}</i>
-    <p>
-      <i>
-        {{producto.nombre}} {{producto.categoria.nombre}} {{producto.tipo_producto.nombre }}
-      </i> ${{ producto.precio }}</p>
-  </h3>
-
-  <div class="campo">
-    <!-- No se puede actualizar porque no se respetaría un precio anterior. -->
-    <!-- Tal vez se pueda actualizar el nombre/gtin sin afectar el id, pero entonces todo tendría q ser por id -->
-    <!-- {{ mc.label_select('Categoria', categorias, selected=producto.categoria.id ) }} -->
-    {{ mc.input_label("category", "Categoria", disabled="", value=producto.categoria) }}
-  </div>
-  <div class="campo">
-    <!-- {{ mc.label_select('Tipo de producto', tipos_de_producto, selected=producto.tipo_producto.id ) }} -->
-    {{ mc.input_label("product-type", "Tipo de producto", disabled="", value=producto.tipo_producto) }}
-  </div>
-  <div class="campo">
-    {{ mc.input_label("price", "Precio", value=mc.format_number(producto.precio)) }}
-  </div>
-  <div class="campo">
-    <p>Inversion: ${{ mc.format_number(producto.inversion()) }}</p>
-    <p>Ganancia: ${{ mc.format_number(producto.precio - producto.inversion()) }}</p>
-    <p>Insumos utilizados</p>
-    <ul>
-      {% for p in producto.receta %}
-      <li id_producto="{{ producto.id}}" id_insumo="{{ p.insumo.id}}">{{ mc.format_number(p.cantidad)}} {{p.insumo.unidad }} | 
-        {{ mc.link(p.insumo.nombre, url_for('inventario.articulo', id_articulo=p.insumo.id)) }} 
-          (${{ p.precio_total() }}) 
-        {{ mc.button('Borrar', name='remove-art', url=url_for('productos.delete_insumo'))}}
-      </li>
-      {% endfor %}
-      {{ mc.button('Agregar insumo', id='add-art', url=url_for('productos.add_insumo', gtin=producto.gtin))}}
-    </ul>
-  </div>
-
-  <div class="campo">
-    <!-- Casi lo logro, hacer en input_label() todo esto, pasando como parametro checked y checbox -->
-    {{ mc.label("Activo?", for="status") }}
-    {{ mc.input(mc.checked(producto.status), id="status", type="checkbox", name="status", autocomplete="off")}}
-  </div>
-  <br>
-  <div class="params">
-    {{ mc.button("Guardar", id="update", url=url_for('productos.update_producto'))}}
-    {{ mc.button("Eliminar", mc.disabled(producto.transacciones != []) ,id="delete",
-    url=url_for('productos.delete_producto', gtin=''))}}
-  </div>
-</div>
-<p><b>Nota:</b> No se puede eliminar si ya existe una venta asociada a este producto. Solo se puede modificar el
-  precio el cual creará un nuevo producto igual pero con precio diferente y desactivará este mismo. La receta se 
-copiará al nuevo producto actualizado, donde puedes editar/borrar</p>
-{% endblock %}
-
-
-{% block overlay %}
-<div class="popup">
-    <form method="POST" action="{{ url_for('productos.add_insumo', gtin=producto.gtin)}}" >
-        <div class="campo">
-            {{ mc.input_label('article', 'Insumo', url=url_for('inventario.get_articulos', nombres_articulos=""),
-              size=80)}}
-            <div id="suggestions" url="{{ url_for('ventas.get_gtins', pseudogtin='')}}" style="display: none;">
-              <ul id="suggestions-list">
-                <!-- Aquí se muestran las sugerencias de las búsquedas -->
-              </ul>
+<div class="container-fluid px-4">
+  <!-- Breadcrumb Navigation -->
+  <!-- <h1 class="mt-4">Mi Perfil</h1> -->
+  <ol class="breadcrumb mb-4 mt-4">
+    <li class="breadcrumb-item"></li>
+    <li class="breadcrumb-item"> Admin</li>
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('productos.main') }} ">
+	Productos
+      </a>
+    </li>
+    <li class="breadcrumb-item active">{{ producto.nombre }}</li>
+  </ol>
+  {{ m.flash_messages() }}
+  <!-- Main Product Card -->
+  <div class="row">
+    <div class="col-xl-8 col-lg-12">
+      <div class="card mb-4">
+        <div class="card-header {{ 'bg-dark' if producto.status else 'bg-secondary' }} bg-gradient text-white"  id="producto" id_producto="{{ producto.id }}">
+          <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+              <i class="fas fa-box me-2"></i>
+              {{ producto.nombre }}
+            </h4>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="statusSwitch" url="{{ url_for('productos.change_status', id_producto=producto.id) }}" 
+                     {% if producto.status %}checked{% endif %}>
+              <label class="form-check-label text-white" for="statusSwitch">
+                <!-- <i class="fas fa-{{ 'check-circle' if producto.status else 'ban' }} me-1"></i> -->
+                {{ 'Activo' if producto.status else 'Inactivo' }}
+              </label>
             </div>
+          </div>
         </div>
-        <div class="campo">
-            {{ mc.input_label('quantity', 'Cantidad en unidades', size=3) }}
+        <div class="card-body">
+          <!-- Product Basic Info -->
+          <div class="row justify-content-between mb-4">
+            <div class="col-md-3">
+              <div class="small text-muted mb-1">Categoría</div>
+              <div class="fw-bold">
+                <span class="badge bg-secondary">{{ producto.categoria.nombre }}</span>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="small text-muted mb-1">Tipo de Producto</div>
+              <div class="fw-bold">
+                <span class="badge bg-info">{{ producto.tipo_producto.nombre }}</span>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="small text-muted mb-1">Precio Actual</div>
+              <div class="fw-bold fs-4">
+                ${{ m.format_number(producto.precio) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Fields Form -->
+          <form id="productForm" method="POST" action="{{ url_for('productos.update_producto') }}" autocomplete="off">
+            <input type="hidden" name="id_producto" value="{{ producto.id }}">
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-tag me-1"></i>Nombre del Producto
+                </label>
+                <input type="text" class="form-control" name="nombre" 
+                       value="{{ producto.nombre }}" required>
+		<div class="form-text text-warning">
+                  <i class="fas
+                            fa-exclamation-triangle me-1"></i>
+                  Los cambios que hagas se verán reflejados en las ventas
+		  y en las búsquedas.
+                  
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-dollar-sign me-1"></i>Precio
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input type="number" class="form-control" name="precio" 
+                         value="{{ producto.precio }}" step="0.01" min="0" required>
+                </div>
+                <div class="form-text text-danger">
+                  <i class="fas fa-exclamation-triangle me-1"></i>
+                  Cambiar el precio creará una nueva versión del producto y desactivará este.
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-layer-group me-1"></i>Categoría
+                </label>
+                <select class="form-select" name="id_categoria" required>
+                  <option value="{{ producto.categoria.id }}" selected>
+                    {{ producto.categoria.nombre }}
+                  </option>
+                  {% for cat in categorias if cat.id != producto.categoria.id %}
+                  <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-cubes me-1"></i>Tipo de Producto
+                </label>
+                <select class="form-select" name="id_tipo_producto" required>
+                  <option value="{{ producto.tipo_producto.id }}" selected>
+                    {{ producto.tipo_producto.nombre }}
+                  </option>
+                  {% for tipo in tipo_productos if tipo.id != producto.tipo_producto.id %}
+                  <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between gap-3">
+              <button type="submit" class="btn btn-primary" id="updateBtn">
+                <i class="fas fa-save me-2"></i>Guardar Cambios
+              </button>
+              <button type="button" class="btn btn-danger" id="deleteBtn"
+                      {% if producto.transacciones != []  %}disabled{% endif %}>
+                <i class="fas fa-trash me-2"></i>Eliminar Producto
+              </button>
+            </div>
+          </form>
         </div>
-        {{ mc.input("hidden", id='id_articulo', name='id_articulo') }}
-        {{ mc.button('Cancelar', id='cancel', type='button')}}
-        {{ mc.button('Añadir insumo', type='submit')}}
-    </form>
+      </div>
+    </div>
+
+    <!-- Ingredients Section -->
+    <div class="col-xl-4 col-lg-12">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            Insumos / Receta
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if producto.receta %}
+          <div class="list-group mb-3">
+            {% for p in producto.receta %}
+            <div class="list-group-item list-group-item-action">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="flex-grow-1">
+                  <div class="fw-bold">
+                    {{ p.insumo.nombre }}
+                    <small class="text-muted">({{ p.insumo.unidad }})</small>
+                  </div>
+                  <div class="small">
+                    Cantidad: {{ m.format_number(p.cantidad) }} | 
+                    Costo: ${{ p.precio_total() }}
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-outline-danger remove-ingredient"
+                        data-insumo-id="{{ p.insumo.id }}"
+                        data-producto-id="{{ producto.id }}">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle me-2"></i>
+            No hay insumos registrados para este producto
+          </div>
+          {% endif %}
+          
+          <button class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#addIngredientModal">
+            <i class="fas fa-plus-circle me-2"></i>
+            Agregar Insumo
+          </button>
+        </div>
+      </div>
+      
+      <!-- Quick Stats -->
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-chart-line me-2"></i>
+            Estadísticas Rápidas
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-6">
+              <div class="small text-muted">Insumos</div>
+              <div class="h4">{{ producto.receta|length }}</div>
+            </div>
+            <div class="col-6">
+              <div class="small text-muted">Margen de Ganancia</div>
+              <div class="h4">
+                {% set margen = ((producto.precio - producto.inversion()) / producto.precio * 100) if producto.precio > 0 else 0 %}
+                {{ "%.1f"|format(margen) }}%
+              </div>
+            </div>
+          </div>
+
+	  <hr class="my-4">
+	  <!-- Financial Information -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <div class="small text-muted">Inversión Total</div>
+                  <h3 class="text-primary">${{ m.format_number(producto.inversion()) }}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <div class="small text-muted">Ganancia</div>
+                  <h3 class="text-success">${{ m.format_number(producto.precio - producto.inversion()) }}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- Add Ingredient Modal -->
+<div class="modal fade" id="addIngredientModal" tabindex="-1" aria-labelledby="addIngredientModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="addIngredientModalLabel">
+          <i class="fas fa-plus-circle me-2"></i>
+          Agregar Insumo al Producto
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{{ url_for('productos.add_insumo', id_producto=producto.id) }}" id="addIngredientForm">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">
+              <i class="fas fa-boxes me-1"></i>Buscar Insumo
+            </label>
+            <input type="text" class="form-control" id="articleSearch" 
+                   placeholder="Escribe el nombre del insumo..." autocomplete="off">
+            <div id="suggestionsList" class="list-group mt-2" style="display: none;"></div>
+            <input type="hidden" id="selectedArticleId" name="id_articulo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">
+              <i class="fas fa-weight-hanging me-1"></i>Cantidad (en {{ unidad_medida }})
+            </label>
+            <input type="number" class="form-control" id="quantity" name="cantidad" 
+                   step="0.01" min="0.01" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-1"></i>Cancelar
+          </button>
+          <button type="submit" class="btn btn-success" id="submitIngredientBtn" disabled>
+            <i class="fas fa-plus me-1"></i>Agregar Insumo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          Confirmar Eliminación
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ producto.nombre }}</strong>?</p>
+        <p class="text-danger mb-0">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <a href="{{ url_for('productos.delete_producto', id_producto=producto.id) }}" 
+           class="btn btn-danger">Eliminar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Custom styles */
+  .list-group-item-action:hover {
+      background-color: rgba(13, 110, 253, 0.05);
+      cursor: pointer;
+  }
+  
+  #suggestionsList {
+      max-height: 300px;
+      overflow-y: auto;
+      position: absolute;
+      z-index: 1050;
+      width: calc(100% - 2rem);
+      background: white;
+      border-radius: 0.375rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .form-switch .form-check-input {
+      width: 3em;
+      cursor: pointer;
+  }
+  
+  .card-header {
+      border-bottom: none;
+  }
+  
+  .bg-primary .form-check-label,
+  .bg-success .form-check-label {
+      color: white !important;
+  }
+  
+  .remove-ingredient {
+      opacity: 0.7;
+      transition: opacity 0.2s;
+  }
+  
+  .remove-ingredient:hover {
+      opacity: 1;
+  }
+  
+  @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .alert {
+      animation: fadeIn 0.3s ease-out;
+  }
+</style>
 
 {% endblock %}

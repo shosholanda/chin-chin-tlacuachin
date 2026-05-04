@@ -1,6 +1,129 @@
-function showForm(button){
-    CCT.Event.changeVisibility('overlay', 'flex')
-}
+document.addEventListener('DOMContentLoaded', function() {
+    // Obtener el {{ producto }}
+    const producto = document.getElementById('producto');
+
+    // Product status switch
+    const statusSwitch = document.getElementById('statusSwitch');
+    statusSwitch.addEventListener('change', function() {
+        const formData = new FormData();
+        formData.append('status', this.checked ? '1' : '0');
+        formData.append('id_producto', producto.getAttribute('id_producto'));
+
+        
+        fetch(this.getAttribute('url'), {
+            method: 'POST',
+            body: formData
+        })
+	    .then(response => response.json())
+	    .then(json => {
+                if (json.success) {
+		    const status = json.data.status;
+		    producto.className = `card-header ${ status ? 'bg-dark' : 'bg-secondary' } bg-gradient text-white`
+		    const statusText = status ? 'Activo' : 'Inactivo';
+		    const label = document.querySelector('label[for="statusSwitch"]');
+		    if (label) label.innerHTML = `${statusText}`;
+		}
+	    });
+    });
+    
+    // Delete button handler
+    const deleteBtn = document.getElementById('deleteBtn');
+    if (deleteBtn && !deleteBtn.disabled) {
+        deleteBtn.addEventListener('click', function() {
+            new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+        });
+    }
+    
+    // Article search with autocomplete
+    const articleSearch = document.getElementById('articleSearch');
+    const suggestionsList = document.getElementById('suggestionsList');
+    const selectedArticleId = document.getElementById('selectedArticleId');
+    const submitBtn = document.getElementById('submitIngredientBtn');
+    
+    let searchTimeout;
+    
+    if (articleSearch) {
+        articleSearch.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                suggestionsList.style.display = 'none';
+                return;
+            }
+            
+            searchTimeout = setTimeout(() => {
+                fetch(`{{ url_for('inventario.get_articulos', nombres_articulos="") }}?q=${encodeURIComponent(query)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        suggestionsList.innerHTML = '';
+                        if (data.length > 0) {
+                            data.forEach(article => {
+                                const item = document.createElement('a');
+                                item.href = '#';
+                                item.className = 'list-group-item list-group-item-action';
+                                item.innerHTML = `
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>${article.nombre}</strong>
+                                            <small class="text-muted d-block">Stock: ${article.stock} ${article.unidad}</small>
+                                        </div>
+                                        <span class="badge bg-secondary">$${article.precio_compra}</span>
+                                    </div>
+                                `;
+                                item.addEventListener('click', (e) => {
+                                    e.preventDefault();
+                                    articleSearch.value = article.nombre;
+                                    selectedArticleId.value = article.id;
+                                    suggestionsList.style.display = 'none';
+                                    submitBtn.disabled = false;
+                                });
+                                suggestionsList.appendChild(item);
+                            });
+                            suggestionsList.style.display = 'block';
+                        } else {
+                            suggestionsList.innerHTML = '<div class="list-group-item text-muted">No se encontraron insumos</div>';
+                            suggestionsList.style.display = 'block';
+                        }
+                    });
+            }, 300);
+        });
+        
+        document.addEventListener('click', function(e) {
+            if (!articleSearch.contains(e.target) && !suggestionsList.contains(e.target)) {
+                suggestionsList.style.display = 'none';
+            }
+        });
+    }
+    
+    // Remove ingredient handler
+    document.querySelectorAll('.remove-ingredient').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const insumoId = this.dataset.insumoId;
+            const productoId = this.dataset.productoId;
+            
+            if (confirm('¿Eliminar este insumo de la receta?')) {
+                const formData = new FormData();
+                formData.append('id_insumo', insumoId);
+                formData.append('id_producto', productoId);
+                
+                fetch('{{ url_for("productos.delete_insumo") }}', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+			if (data.success) {
+                            location.reload();
+			}
+                    });
+            }
+        });
+    });
+    
+});
+
+
 
 async function deleteInsumo(button){
     if (!confirm('¿Seguro que quieres borrar este insumo?')) return;
@@ -48,10 +171,6 @@ async function displayOptions(input){
 window.onload = function () {
     let product = document.getElementById('product');
     let id_product = product.getAttribute('productID');
-    let gtin = product.getAttribute('gtin');
-    let url = product.getAttribute('url-status');
-    let del = document.getElementById('delete');
-    let upd = document.getElementById('update');
 
     let add_button = document.getElementById('add-art');
     add_button.addEventListener('click', function(){
@@ -69,40 +188,7 @@ window.onload = function () {
     art_input.addEventListener('input', function(){
         displayOptions(this)
     })
-    
-    del.addEventListener('click', async function () {
-        if (confirm('Seguro que quieres borrar este producto? No hay ninguna venta asociada todavía')){
-            let response = await CCT.Request.fetch({url: del.getAttribute('url') + gtin});
-            CCT.HTML.writeOn({html: response.html, url: response.url})
-        }
-    });
 
-    document.getElementById('status').addEventListener('change', async function(){
-        let response = await CCT.Request.fetch({url: url + gtin});
-        CCT.HTML.writeOn({html: response.html, url: response.url})
-    });
-
-    upd.addEventListener('click', async function () {
-        let precio = document.getElementById('price');
-        if (!CCT.Text.validateDouble(precio.value)){
-            alert('Precio nuevo no aceptado');
-            return;
-        }
-        let url_update = this.getAttribute('url');
-        let json = {
-            // 'id_producto': parseInt(id_product),
-            'gtin': gtin,
-            // 'nombre': gtin, // May these two change
-            'precio': parseFloat(precio.value)
-        }
-
-        let response = await CCT.Request.fetch({
-            url: url_update,
-            type: 'POST',
-            data: json
-        });
-        CCT.HTML.writeOn({html: response.html, url: response.url})
-    });
 
     document.getElementById('cancel').addEventListener('click', function(){
         CCT.Event.changeVisibility('overlay')

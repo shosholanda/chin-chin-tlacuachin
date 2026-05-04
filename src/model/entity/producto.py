@@ -37,7 +37,6 @@ class Producto(db.Model):
     # Cómo puedo acceder a receta.cantidad o receta.status?
     receta = db.relationship('Receta', back_populates='producto')
 
-    # Constructor
     def __init__(self,
                  nombre,
                  id_categoria,
@@ -49,7 +48,6 @@ class Producto(db.Model):
         self.id_tipo_producto = id_tipo_producto
         self.precio = precio
 
-    # Representación en cadena
     def __repr__(self) -> str:
         '''Representación en cadena de este objeto.'''
         return f"{self.nombre}\t${self.precio}"

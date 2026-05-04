@@ -11,7 +11,7 @@ from src.model.entity.transaccion import Transaccion
 from src.model.entity.tipo_pago import TipoPago
 
 from src.model.repository.repo import *
-from src.model.repository.repo_producto import get_subgtin_and_status, get_producto_by_gtin
+from src.model.repository.repo_producto import get_query
 from src.model.repository.repo_venta import *
 
 from src.static.php.tickets.ticket import Ticket
@@ -145,16 +145,16 @@ def update_venta(referencia):
 @requiere_inicio_sesion
 def get_gtins(pseudogtin):
     '''Obtiene los gtins que contengan en este orden el gtin.'''
-    gtins = get_subgtin_and_status(pseudogtin)
+    gtins = get_query(pseudogtin)
     gtins = {'gtins': {x.gtin: f'{x.nombre} {x.categoria.nombre} {x.tipo_producto.nombre}' for x in gtins}}
     return gtins
 
 
-@bp.route('get-gtin/<gtin>', methods=["GET"])
+@bp.route('get-gtin/<id_producto>', methods=["GET"])
 @requiere_inicio_sesion
-def get_gtin(gtin):
+def get_gtin(id_producto):
     '''Obtiene un producto por GTIN.'''
-    producto = get_producto_by_gtin(gtin)
+    producto = get_by_id(id_producto)
     return {'id': producto.id,
             'gtin': producto.gtin,
             'nombre': producto.nombre,
@@ -192,10 +192,10 @@ def print_ticket():
 
     return response
 
-@bp.route('get-item/<gtin>&<int:cantidad>')
+@bp.route('get-item/<id_producto>&<int:cantidad>')
 @requiere_inicio_sesion
-def get_item_layout(gtin, cantidad):
-    producto = get_gtin(gtin)
+def get_item_layout(id_producto, cantidad):
+    producto = get_by_id(id_producto)
     if not producto:
         flash("El producto no existe!")
         return {}

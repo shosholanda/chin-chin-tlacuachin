@@ -16,7 +16,7 @@ from src.model.entity.categoria import Categoria
 from src.model.entity.tipo_producto import TipoProducto
 from src.model.entity.articulo import Articulo
 from src.model.entity.receta import Receta
-
+from src.model.utils import json_response
 from src.model.repository.repo import *
 from src.model.repository.repo_producto import *
 from src.model.repository.repo_articulo import get_insumo_by_nombre
@@ -46,10 +46,14 @@ def main():
 def producto(id_producto):
     '''Página para visualizar solo un producto.'''
     producto = get_by_id(Producto, id_producto)
+    categorias = get_all(Categoria, order_by='nombre')
+    tipo_productos = get_all(TipoProducto, order_by='nombre')
     if not producto: 
         return redirect(url_for('productos.main'))
     return render_template('cafeteria/productos/producto.html',
-                           producto=producto)
+                           producto=producto,
+                           categorias=categorias,
+                           tipo_productos=tipo_productos)
 
 
 @bp.route('get-insumo/<insumo>', methods=['GET'])
@@ -101,50 +105,63 @@ def create_producto():
 @admin
 def update_producto():
     '''Actualiza el producto, a lo más el precio o status.'''
-    body = request.json
-    # id_producto = body['id_producto']
-    # nombre = body['nombre']
-    gtin = body['gtin']
-    precio = body['precio']
+    body = request.form
+    print(body)
+    id_producto = body.get('id_producto')
+    nombre = body.get('nombre')
+    precio = body.get('precio')
+    id_categoria = body.get('id_categoria')
+    id_tipo_producto = body.get('id_tipo_producto')
 
-    used_gtin = get_producto_by_gtin(gtin)
+    try:
+        id_producto = int(id_producto)
+        id_categoria = int(id_categoria)
+        id_tipo_producto = int(id_tipo_producto)
+        precio = float(precio)
+    except NumberFormatException:
+        flash("Los valores deben ser numéricos excepto por nombre")
+        return redirect(url_for('productos.producto', id_producto = id_producto))
     
-    if round(used_gtin.precio, 2) != round(precio, 2):
-        nuevo_gtin = used_gtin.gtin[:-len(str(math.trunc(precio)))] + str(math.trunc(precio))
-        if used_gtin.transacciones == []:
-            used_gtin.gtin = nuevo_gtin
-            used_gtin.precio = precio
-            flash("Producto actualizado a " + nuevo_gtin+ " sin duplicar")
-            agrega(used_gtin)
-        else:
-            nuevo_producto = Producto(nuevo_gtin, 
-                                      used_gtin.nombre,
-                                      used_gtin.id_categoria,
-                                      used_gtin.id_tipo_producto,
-                                      precio)
-            agrega(nuevo_producto)
-            # Duplicar receta
-            for a in used_gtin.receta:
-                agrega(Receta(nuevo_producto.id, a.id_insumo, a.cantidad))
-            used_gtin.status = False
-            agrega(used_gtin)
-            flash("Precio de producto cambiado a " + nuevo_gtin)
+    old_prod = get_by_id(Producto, id_producto)
+    
+    if round(old_prod.precio, 2) == round(precio, 2):
+        # Actualiza los demás campos
+        old_prod.nombre = nombre
+        old_prod.id_categoria = id_categoria
+        old_prod.id_tipo_producto = id_tipo_producto
+        agrega(old_prod)
+        flash(f"Datos de {nombre} actualizados correctamente!", category="success")
+
     else:
-        flash("Ningun cambio realizado", category='info')
-        return redirect(url_for('productos.producto', gtin=gtin))
-    return redirect(url_for('productos.main'))
+
+        copia_producto = Producto(nombre,
+                                  id_categoria,
+                                  id_tipo_producto,
+                                  precio)
+        
+        agrega(copia_producto)
+        # 1 receta por producto
+        for a in old_prod.receta:
+            # o crear una nueva
+            # agrega(Receta(copia_producto.id, a.id_insumo, a.cantidad))
+            a.id_producto = copia_producto.id
+            agrega(a)
+        old_prod.status = False
+        agrega(old_prod)
+        flash("Precio de producto cambiado correctamente", category="success")
+    return redirect(url_for('productos.producto', id_producto = id_producto))
 
 
-@bp.route('delete-producto/<gtin>')
-@requiere_inicio_sesion
-def delete_producto(gtin):
+@bp.route('delete-producto/<id_producto>')
+@admin
+def delete_producto(id_producto):
     '''Elimina el producto para siempre.
 
     No se puede eliminar si ya hay compras asociadas a este producto.
     '''
-    producto = get_producto_by_gtin(gtin)
+    producto = get_by_id(Producto, id_producto)
     if producto and producto.transacciones == []:
-        elimina(producto)
+        # elimina(producto)
         flash("El producto se eliminó exitosamente", category="success")
     else:
         flash('''No se puede borrar el producto porque YA EXISTE UNA venta hecha con este producto.
@@ -152,15 +169,23 @@ def delete_producto(gtin):
     return redirect(url_for('productos.main'))
 
 
-@bp.route('change-status/<gtin>')
-@requiere_inicio_sesion
-def change_status(gtin):
-    '''Elimina al producto. Soft Delete.'''
-    producto = get_producto_by_gtin(gtin)
-    producto.status = not producto.status
+@bp.route('change-status/<id_producto>', methods=["POST"])
+@admin
+def change_status(id_producto):
+    '''Desactiva el producto.'''
+    body = request.form
+    try:
+        id_producto = int(body.get('id_producto'))
+        change_value = True if body.get('status') == '1' else False
+    except:
+        return json_response(success='False',
+                             message='Los valores deben ser numéricos',
+                             status=400)
+    producto = get_by_id(Producto, id_producto)
+    producto.status = change_value
     agrega(producto)
-    flash("Producto cambiado con éxito")
-    return redirect(url_for('productos.main'))
+    return json_response(message="Se cambió el status del producto",
+                         data = {'status': producto.status})
 
 
 @bp.route('create-tipo-producto/', methods=['POST'])
@@ -215,12 +240,12 @@ def delete_insumo():
         elimina(receta)
         
     flash("Insumo eliminado con éxito")
-    return redirect(url_for('productos.producto', gtin=producto.gtin))
+    return redirect(url_for('productos.producto', id_producto=producto.gtin))
 
-@bp.route('add-insumo/<gtin>', methods=['GET', 'POST'])
+@bp.route('add-insumo/<id_producto>', methods=['GET', 'POST'])
 @requiere_inicio_sesion
-def add_insumo(gtin):
-    producto = get_producto_by_gtin(gtin)
+def add_insumo(id_producto):
+    producto = get_producto_by_gtin(id_producto)
     if not producto:
         flash("No se encontró el producto para agregar el insumo")
         return redirect(url_for('productos.main' ))
@@ -230,37 +255,8 @@ def add_insumo(gtin):
         insumo = get_by_id(Articulo, id_articulo)
         if not insumo:
             flash("No se encontró el insumo " + str(id_articulo))
-            return redirect(url_for('productos.producto', gtin=gtin))
+            return redirect(url_for('productos.producto', id_producto=id_producto))
         receta = Receta(producto.id, id_articulo, cant)
         agrega(receta)
     flash("Insumo agregado con éxito")
-    return redirect(url_for('productos.producto', gtin=gtin))
-
-
-@bp.route('administracion/')
-@requiere_inicio_sesion
-def administracion():
-    page = request.args.get('page', default=1, type=int)
-    paginacion= 100
-    start = (page-1) * paginacion
-    end = start + paginacion
-    total = count_rows(Producto)//paginacion 
-    columnas = ['GTIN', 'Nombre producto', 'Precio', 'Categoria', 'Tipo de producto', 'Status']
-
-    productos = get_all(Producto, limit=paginacion, offset=start, column='gtin')
-    filas = [ {'data': [
-                   x.gtin,
-                   Markup(f'<a href="{ url_for('productos.producto', gtin=x.gtin) }"> {x.nombre} </a>'),
-                   render_template_string('{% from "macro.html" import format_number %}' +
-                                          '{{ format_number(' + str(x.precio) + ') }}'),
-                   x.categoria.nombre,
-                   x.tipo_producto.nombre,
-                   '✅' if x.status else '-'
-               ]}  for x in productos]
-
-    return render_template('cafeteria/table.html',
-                           columnas=columnas,
-                           filas=filas,
-                           page=page, total=total, 
-                           siguiente= url_for('productos.administracion', page=page+1),
-                           anterior = url_for('productos.administracion', page=page-1))
+    return redirect(url_for('productos.producto', id_producto=id_producto))

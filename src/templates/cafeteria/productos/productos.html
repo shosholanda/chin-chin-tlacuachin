@@ -10,12 +10,19 @@
 {% block content %}
 <!-- Vale cada gota de agua generar el frontend con IA -->
 <div class="container-fluid px-4">
+  
   <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
     <h1 class="mb-0">Administración de Productos</h1>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProductModal">
       <i class="fas fa-plus me-2"></i>Nuevo Producto
     </button>
   </div>
+
+  <ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item"></li>
+    <li class="breadcrumb-item">Admin</li>
+    <li class="breadcrumb-item active">Productos</li>
+  </ol>
   {{ m.flash_messages() }}
   <!-- Product Management Cards -->
   <div class="row mb-4">
